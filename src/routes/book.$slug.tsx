@@ -76,7 +76,8 @@ export const Route = createFileRoute("/book/$slug")({
 });
 
 function BookPage() {
-  const { book } = Route.useLoaderData();
+  const data = Route.useLoaderData() as { book: import("@/data/books").Book };
+  const book = data.book;
   const { format } = useCurrency();
 
   return (
