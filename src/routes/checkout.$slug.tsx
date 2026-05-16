@@ -28,7 +28,7 @@ const orderSchema = z.object({
 });
 
 function CheckoutPage() {
-  const { book } = Route.useLoaderData();
+  const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
   const { currency, format } = useCurrency();
   const [method, setMethod] = useState<"opay" | "card">(currency === "NGN" ? "opay" : "card");
 
