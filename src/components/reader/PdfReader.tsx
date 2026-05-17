@@ -352,7 +352,7 @@ export function PdfReader({ book, pdfUrl, manifestUrl, userId = "guest", buyerLa
                           <button
                             onClick={() => {
                               setPage(it.page, "toc");
-                              if (state.analyticsEnabled) void logEvent(userId, book.slug, `${it.type}_open` as const, { page: it.page });
+                              if (state.analyticsEnabled && it.type !== "resource") void logEvent(userId, book.slug, `${it.type}_open` as const, { page: it.page });
                             }}
                             className="flex w-full items-start gap-2 rounded-md px-2 py-1 text-left text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
                           >
