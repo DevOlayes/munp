@@ -11,7 +11,14 @@
 //      / resource based on heading keywords.
 
 import { pdfjs } from "react-pdf";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { BookManifest, TocChapter, TocItem, TocItemType } from "./manifest";
+
+// Ensure the worker is initialised even when the reader hasn't been opened yet
+// (e.g. admin uploads happen first).
+if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+}
 
 interface OutlineNode {
   title: string;
