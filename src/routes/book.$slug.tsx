@@ -135,6 +135,15 @@ function BookPage() {
               >
                 Get instant access
               </Link>
+              {book.reader && (
+                <Link
+                  to="/read/$bookId"
+                  params={{ bookId: book.slug }}
+                  className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  Read demo →
+                </Link>
+              )}
               <Link
                 to="/"
                 className="rounded-lg border border-zinc-800 px-6 py-3 text-sm font-semibold text-zinc-100 hover:bg-zinc-900"

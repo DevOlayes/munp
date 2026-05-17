@@ -10,11 +10,24 @@ interface BookCoverProps {
  * Real artwork can swap in later — same component contract.
  */
 export function BookCover({ book, className = "" }: BookCoverProps) {
+  if (book.coverImage) {
+    return (
+      <div
+        className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-950 outline outline-1 -outline-offset-1 outline-white/10 ${className}`}
+      >
+        <img
+          src={book.coverImage}
+          alt={`${book.title} cover`}
+          className="size-full object-cover"
+          loading="lazy"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-gradient-to-br ${book.cover.palette[0]} ${book.cover.palette[1]} outline outline-1 -outline-offset-1 outline-white/10 ${className}`}
     >
-      {/* Accent orb */}
       <div
         className={`absolute -right-12 -top-12 size-40 rounded-full blur-3xl ${book.cover.accent}`}
         aria-hidden

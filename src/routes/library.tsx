@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BOOKS } from "@/data/books";
+import { BookCover } from "@/components/book-cover";
+import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 
 export const Route = createFileRoute("/library")({
   component: LibraryPage,
@@ -9,25 +13,98 @@ export const Route = createFileRoute("/library")({
   }),
 });
 
+function fmtMs(ms: number) {
+  if (ms < 60_000) return `${Math.round(ms / 1000)}s`;
+  if (ms < 3600_000) return `${Math.round(ms / 60_000)}m`;
+  return `${(ms / 3600_000).toFixed(1)}h`;
+}
+
 function LibraryPage() {
+  const readable = BOOKS.filter((b) => b.reader);
+  const [summaries, setSummaries] = useState<Record<string, ReaderSummary>>({});
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const entries = await Promise.all(
+        readable.map(async (b) => [b.slug, await summarise("guest", b.slug)] as const),
+      );
+      if (cancel) return;
+      setSummaries(Object.fromEntries(entries));
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [readable]);
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-3xl px-6 py-24">
+      <div className="mx-auto max-w-5xl px-6 py-16">
         <h1 className="text-3xl font-semibold tracking-tight text-zinc-100">Your library</h1>
-        <p className="mt-2 text-zinc-500">All your purchased e-books, ready to read.</p>
+        <p className="mt-2 text-zinc-500">
+          Demo titles open here. Real purchases land in the same spot — gated by your Access ID.
+        </p>
 
-        <div className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-8 text-center">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">Sign in required</p>
-          <h2 className="mt-3 text-xl font-semibold text-zinc-100">Access your books with your email + Access ID</h2>
-          <p className="mt-3 text-sm text-zinc-400">
-            After purchase you receive a unique Access ID by email. Use it to sign in and read on any device.
+        {readable.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {readable.map((b) => {
+              const s = summaries[b.slug];
+              return (
+                <Link
+                  key={b.slug}
+                  to="/read/$bookId"
+                  params={{ bookId: b.slug }}
+                  className="group block rounded-2xl border border-zinc-900 bg-zinc-900/30 p-4 transition hover:border-emerald-500/40"
+                >
+                  <BookCover book={b} className="max-w-[180px]" />
+                  <div className="mt-4">
+                    <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                      {b.reader?.isDemo ? "Demo edition" : "Owned"}
+                    </p>
+                    <h2 className="mt-1 text-base font-semibold text-zinc-100 group-hover:text-emerald-300">
+                      {b.title}
+                    </h2>
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                      <div>
+                        <p className="text-zinc-200">{s ? fmtMs(s.totalMs) : "—"}</p>
+                        <p>read</p>
+                      </div>
+                      <div>
+                        <p className="text-zinc-200">{s?.uniquePagesViewed ?? 0}</p>
+                        <p>pages</p>
+                      </div>
+                      <div>
+                        <p className="text-zinc-200">{s?.highlights ?? 0}</p>
+                        <p>marks</p>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-8 text-center">
+            <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">Empty</p>
+            <h2 className="mt-3 text-xl font-semibold text-zinc-100">No readable titles yet</h2>
+            <p className="mt-3 text-sm text-zinc-400">
+              Once you purchase a book it appears here with your reading progress.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6 text-sm text-zinc-400">
+          <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">Sign in (coming with payments)</p>
+          <p className="mt-2">
+            Today the demo opens without sign-in so you can test the reader. When payments go live, you'll
+            sign in with email + Access ID to see your purchases here.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/login" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground ring-1 ring-accent hover:bg-accent/90">
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link to="/login" className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-900">
               Sign in
             </Link>
-            <Link to="/recover" className="rounded-lg border border-zinc-800 px-5 py-2.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-900">
+            <Link to="/recover" className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-900">
               Recover Access ID
             </Link>
           </div>

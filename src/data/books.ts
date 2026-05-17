@@ -1,4 +1,5 @@
 // Demo catalogue. Replace with Cloud-backed query once backend is enabled.
+import aiIncomeBlueprintCover from "@/assets/covers/ai-income-blueprint.jpg";
 
 export type BookCategory = "money" | "ai" | "mindset";
 
@@ -23,6 +24,14 @@ export interface Book {
     palette: [string, string]; // tailwind class names for gradient
     accent: string;
     typeColor: string;
+  };
+  /** Optional real cover artwork path (imported asset URL). When present, BookCover renders the image. */
+  coverImage?: string;
+  /** Optional demo/real reader assets. When present the book is readable in /read/$slug. */
+  reader?: {
+    pdfUrl: string;
+    manifestUrl: string;
+    isDemo?: boolean;
   };
   whatsInside: string[];
   forYouIf: string[];
@@ -51,6 +60,12 @@ export const BOOKS: Book[] = [
       palette: ["from-emerald-900", "to-zinc-950"],
       accent: "bg-emerald-500/30",
       typeColor: "text-emerald-300",
+    },
+    coverImage: aiIncomeBlueprintCover,
+    reader: {
+      pdfUrl: "/books/ai-income-blueprint-demo.pdf",
+      manifestUrl: "/books/ai-income-blueprint-demo.manifest.json",
+      isDemo: true,
     },
     whatsInside: [
       "7 cloneable AI workflow blueprints",
