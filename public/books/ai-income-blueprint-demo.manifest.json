@@ -1,0 +1,46 @@
+{
+  "chapters": [
+    {
+      "title": "Cover",
+      "page": 1,
+      "items": []
+    },
+    {
+      "title": "Introduction",
+      "page": 2,
+      "items": []
+    },
+    {
+      "title": "Chapter 1 — The Operator Mindset",
+      "page": 3,
+      "items": [
+        {
+          "title": "Chapter 1 Quiz",
+          "page": 5,
+          "type": "quiz"
+        }
+      ]
+    },
+    {
+      "title": "Chapter 2 — Building the System",
+      "page": 6,
+      "items": [
+        {
+          "title": "Activity: Map Your Loop",
+          "page": 8,
+          "type": "activity"
+        },
+        {
+          "title": "30-Day Challenge: Ship Daily",
+          "page": 9,
+          "type": "challenge"
+        }
+      ]
+    },
+    {
+      "title": "Closing",
+      "page": 10,
+      "items": []
+    }
+  ]
+}
