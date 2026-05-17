@@ -1,4 +1,5 @@
 // Demo catalogue. Replace with Cloud-backed query once backend is enabled.
+import aiIncomeBlueprintCover from "@/assets/covers/ai-income-blueprint.jpg";
 
 export type BookCategory = "money" | "ai" | "mindset";
 
@@ -59,6 +60,12 @@ export const BOOKS: Book[] = [
       palette: ["from-emerald-900", "to-zinc-950"],
       accent: "bg-emerald-500/30",
       typeColor: "text-emerald-300",
+    },
+    coverImage: aiIncomeBlueprintCover,
+    reader: {
+      pdfUrl: "/books/ai-income-blueprint-demo.pdf",
+      manifestUrl: "/books/ai-income-blueprint-demo.manifest.json",
+      isDemo: true,
     },
     whatsInside: [
       "7 cloneable AI workflow blueprints",
