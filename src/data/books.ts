@@ -24,6 +24,14 @@ export interface Book {
     accent: string;
     typeColor: string;
   };
+  /** Optional real cover artwork path (imported asset URL). When present, BookCover renders the image. */
+  coverImage?: string;
+  /** Optional demo/real reader assets. When present the book is readable in /read/$slug. */
+  reader?: {
+    pdfUrl: string;
+    manifestUrl: string;
+    isDemo?: boolean;
+  };
   whatsInside: string[];
   forYouIf: string[];
   testimonials: Array<{ name: string; role: string; quote: string; verified: boolean }>;
