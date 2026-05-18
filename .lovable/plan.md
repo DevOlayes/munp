@@ -1,84 +1,147 @@
-# Plan: Mobile Polish + Admin + Auto PDF Parsing
 
-Four connected workstreams. All frontend/demo until Cloud is enabled.
+# PDF Reader v2 — Faster, Familiar, Friendly
 
----
-
-## 1. Mobile responsiveness pass (whole site)
-
-Audit and fix every route at 360–430px width. Current viewport is 789×470 so several layouts are already cramped.
-
-- **Header**: collapse nav into a slide-out sheet (hamburger) with currency toggle and cart/library link inside.
-- **Storefront `/`**: 1-col grid <640px, ticker becomes single-line marquee, hero font sizes scale down (`text-4xl md:text-6xl lg:text-7xl`).
-- **Book page `/book/$slug`**: stack cover above copy, sticky bottom "Buy now" bar on mobile with price + CTA.
-- **Checkout `/checkout/$slug`**: single column, account-details card with copy-to-clipboard buttons sized for thumbs (h-12 min), file upload as full-width dropzone.
-- **Library / Login / Recover**: already simple, just verify padding + input sizing.
-- **Reader `/read/$bookId`** (biggest job — separate section below).
-
-Tactics: replace any fixed widths with `w-full max-w-*`, swap `flex` rows to `flex-col md:flex-row`, ensure tap targets ≥44px, test with the preview mobile viewport.
-
-## 2. Mobile reader UX
-
-The current 3-pane reader does not work on phones. Redesign:
-
-- **Layout**: single full-bleed PDF canvas. TOC + bookmarks panels become bottom sheets (shadcn `Sheet`) triggered from a slim top bar (book title, ⋯ menu) and a slim bottom bar (◀ page X/Y ▶, TOC, bookmark, search).
-- **Gestures**: swipe left/right to flip pages, pinch-to-zoom on canvas, double-tap to toggle chrome (immersive reading).
-- **Auto-fit**: render PDF at container width (`width={containerRef.current?.clientWidth}`) and re-render on resize/rotate.
-- **Watermark**: smaller font + lower opacity on mobile so it doesn't dominate.
-- **Theme + font size controls** moved into the ⋯ sheet.
-- **Distraction-free**: tap-to-hide chrome is default mobile behavior; `Shift+F` shortcut stays for desktop.
-
-## 3. Demo-mode checkout bypass + Admin dashboard
-
-### Checkout bypass
-On `/checkout/$slug`, when "I've made the transfer" is clicked in demo mode:
-- Skip the screenshot/reference form entirely.
-- Instantly grant a demo entitlement (write `{bookId, accessId: 'DEMO-XXXX', grantedAt}` to `localStorage` + IndexedDB).
-- Show a success card with two buttons: **Open reader** (→ `/read/$slug`) and **Go to library**.
-- Same path used by the new admin "Grant access" button.
-
-### Admin dashboard `/admin`
-Gated by a simple demo passphrase prompt (stored in `sessionStorage`; real auth lands when Cloud is on — `// TODO: replace with role check`). Tabs:
-
-1. **Books** — list from `src/data/books.ts`. Per book: cover thumb, title, price, demo badge, **Upload PDF** button, **Open reader** button, **Edit manifest** button.
-2. **Uploads** — drag-drop PDF. On drop: parse client-side (see §4), preview detected chapters/quizzes/challenges, let admin edit titles, then save `{pdfBlob, manifest}` into IndexedDB under the book id. The reader prefers IndexedDB blob → falls back to the bundled demo PDF.
-3. **Access / Orders** — table of local entitlements (book, accessId, grantedAt, source: demo/manual). Buttons: **Grant access** (any book, any email — generates accessId, copies it), **Revoke**.
-4. **Analytics** — read the existing IndexedDB reader event log (`reader_session_start/end`, `page_view`, etc.) and show: total reads, avg session, top pages, bookmarks created. Pure client aggregation for now.
-5. **Settings** — Opay account details, WhatsApp link, currency defaults (writes to `localStorage`, consumed by checkout + footer).
-
-Nav: hidden from public site; reachable at `/admin` only.
-
-## 4. Auto PDF structure extraction
-
-When the admin uploads a PDF, parse it client-side with PDF.js (already loaded by the reader) to build the manifest automatically:
-
-- **Chapters**: prefer the PDF's own outline (`pdfDoc.getOutline()`) → maps to TOC entries with page numbers. Fallback: scan each page's text; lines matching `/^(chapter|module|part|section)\s+\d+/i` or large-font headings become chapter boundaries.
-- **Quizzes**: detect blocks starting with `/quiz|knowledge check|test yourself/i` plus following numbered questions (`/^\d+[.)]\s/`). Tag with `type: 'quiz'`.
-- **Challenges**: detect `/challenge|action step|your turn|exercise/i` headings → `type: 'challenge'`.
-- **Activities**: detect `/activity|worksheet|reflection/i` → `type: 'activity'`.
-- **Resources**: detect URL lines or `/resources?|further reading/i` sections.
-
-Output shape matches the existing `manifest.ts` schema so the reader's TOC, filter chips, and icons (`?`, `⚡`, `✓`, `→`) work without changes. Admin sees a preview table and can rename / delete / re-order entries before saving.
-
-Heuristics live in `src/lib/reader/pdf-parser.ts`. Pure client, no server calls.
+Two parallel goals: **make it fast** and **make it feel like an e-reader people already know** (think Apple Books / Kindle / Google Play Books). Same security model, same data, but the surface gets a serious rework.
 
 ---
 
-## Technical notes
+## 1. Why it feels slow today
 
-- **No new dependencies**: react-pdf/PDF.js, idb-keyval, shadcn Sheet are already installed.
-- **Storage keys**: `lov.entitlements`, `lov.admin.session`, `lov.uploads.{bookId}` (Blob), `lov.manifests.{bookId}` (JSON).
-- **Reader source resolution order**: IndexedDB upload → `book.reader.pdfUrl` → demo PDF.
-- **Routes added**: `src/routes/admin.tsx` (layout w/ tabs), `src/routes/admin.index.tsx` redirect to `/admin/books`. Or single-file with internal tab state — will pick single-file for simplicity.
-- **Cloud TODOs** flagged in code: real auth on `/admin`, server-side PDF storage, server-issued signed reader URLs, server-side entitlement check, real Opay verification webhook.
+The current reader loads, but several things compound the latency:
 
-## Build order
+- The `<Page>` text layer is off, but PDF.js still parses every page on demand at high resolution — there's no canvas scale cap, so high-DPI phones render at 2.25× and stall.
+- Search calls `getPage` + `getTextContent` for **every page** on every query — no cache, no debounce.
+- The whole `PdfReader` re-renders on each `setState` (state object is rewritten end-to-end), invalidating the `<Document>` `file` prop on Blob inputs and triggering re-parses.
+- The PDF.js worker is loaded inside the lazy chunk, so the first page render waits on two network/parse hops instead of one.
 
-1. Mobile responsiveness pass (header, storefront, book, checkout).
-2. Reader mobile redesign (sheets, swipe, auto-fit).
-3. Demo checkout bypass + entitlement helper.
-4. `/admin` shell + Books + Settings tabs.
-5. PDF upload + auto-parser + manifest editor.
-6. Access/Orders + Analytics tabs.
+## 2. Performance fixes
 
-Confirm and I'll execute in this order.
+- **Cap render scale** at `min(devicePixelRatio, 1.5)` via `<Page devicePixelRatio={...} />` — big win on mobile.
+- **Pre-warm next/prev pages** with a hidden `<Page>` so flips feel instant.
+- **Memoize the `file` prop** — pass a stable `{ url }` or cached object so `<Document>` doesn't reload.
+- **Cache page text** in a `Map<pageNumber, string>` on first read; reuse for search.
+- **Debounce + early-exit search** (250ms; stop at 25 hits; show progress).
+- **Split reader state**: page/UI lives in local `useState`; persisted state (bookmarks/highlights/theme) lives in its own slice so a page flip doesn't rewrite everything.
+- **Pre-init the PDF.js worker** at module top of `read.$bookId.tsx` so it's warm before the lazy chunk mounts.
+- **Stream PDFs over HTTP range requests** for hosted URLs (already supported by PDF.js — we just need `disableStream: false` and `disableAutoFetch: true` to render first page before full download).
+- Show a real **progress bar** (`onLoadProgress`) instead of "Loading PDF…".
+
+## 3. Familiar UX — the e-reader people already know
+
+Layout pattern users recognise from Apple Books, Kindle, Google Play Books:
+
+```text
+┌────────────────────────────────────────────────┐
+│  ←   Title · Chapter 3                  ⋯      │  ← top bar (tap page to toggle)
+├────────────────────────────────────────────────┤
+│                                                │
+│                                                │
+│              [ PDF page, full bleed ]          │
+│                                                │
+│                                                │
+│  ◀ swipe / tap edges to flip ▶                │
+├────────────────────────────────────────────────┤
+│ ━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━  p.34/120  │  ← scrubber + chapter ticks
+│                                                │
+│  Contents   Search   Bookmark   Notes   Aa     │  ← labeled tools
+│    📚         🔍        🔖       ✏️      Aa     │
+└────────────────────────────────────────────────┘
+```
+
+### Tool bar — icons + labels, with clear meaning
+
+| Icon | Label | What it does |
+|---|---|---|
+| 📚 Contents | Opens chapters / quizzes / activities list |
+| 🔍 Search | Opens search sheet with debounced live results |
+| 🔖 Bookmark | One-tap bookmark current page; filled when current page is bookmarked |
+| ✏️ Notes | Opens **Notes** sheet (see §4) |
+| 🖍 Highlight | Toggles highlight mode → tap text-region buttons that appear |
+| Aa Display | Opens theme/font/brightness sheet |
+
+Every button uses a `lucide-react` icon (`Library`, `Search`, `Bookmark`, `StickyNote`, `Highlighter`, `Type`) + a short label underneath at all sizes. No more emoji or `Aa`-only buttons. The bar uses a horizontal scroll on narrow phones so labels never truncate.
+
+### Top bar
+- `←` back, **Title · current chapter** (auto-derived from manifest), `⋯` overflow (Share access, Report issue, Sign out of reader).
+- Chapter name updates as you scroll/flip — gives users a sense of "where am I".
+
+### Page surface
+- Tap **left third** → previous page, **right third** → next page, **middle** → toggle chrome. This is the universal e-reader gesture; we keep swipe too.
+- Edge "page-turn" hint animation on first session.
+- A subtle **page-progress dot** + percent (`34 of 120 · 28%`) shown in the bottom-left of the scrubber.
+
+## 4. Notes & highlights done right
+
+Today: tapping a colour just adds a placeholder highlight with no input. Replacing with a Kindle-style flow:
+
+1. User taps **🖍 Highlight** → enters Highlight mode, cursor changes, banner says *"Drag across text to highlight."*
+2. User selects text → a **floating pill** appears above the selection with: **Yellow · Green · Pink · Blue · 📝 Add note · 📋 Copy disabled (🔒)**.
+3. Tapping a colour saves the highlight with the actual selected text.
+4. Tapping **📝 Add note** opens a modal: *"Note on page 34"* with a textarea (`Save` / `Cancel`). Note is attached to the highlight (or to the page if no selection).
+5. **Notes sheet** (✏️ from bottom bar) lists all notes/highlights grouped by page with edit/delete; tap a row to jump.
+
+Data model adds `Highlight.note?: string` (already optional) and a new `Note` type for page-level notes without a selection anchor:
+
+```ts
+export interface Note { id; page; body; createdAt; updatedAt }
+```
+
+Stored alongside `bookmarks`/`highlights` in `ReaderState`.
+
+## 5. Settings sheet (Aa)
+
+Replaces the current ad-hoc settings sheet with a clean grid users recognise:
+
+- **Theme**: Dark · Sepia · Light (current swatch highlighted)
+- **Font size**: − / + with live preview percentage
+- **Brightness**: slider that dims the page via overlay (works even on dark theme)
+- **Page turn**: Slide (current) · Fade · Instant
+- **Auto-resume**: on/off
+- **Privacy**: anonymous reading stats on/off
+
+## 6. Empty / loading / error states
+
+- Loading: skeleton page silhouette + progress bar driven by `onLoadProgress`, not a "Loading PDF…" string.
+- Error: friendly message with **Retry** + **Report issue** (logs to local events for now).
+- First-open: 3-step **coachmark overlay** ("Tap edges to flip", "Hold to highlight", "Tap Aa to change theme"). Dismissed forever after first acknowledge (stored in `ReaderState`).
+
+## 7. What does NOT change
+
+- Security model: copy/context-menu/drag disabled, watermark overlay, blob-URL handling.
+- Storage layout: `loadState`/`saveState` keys stay the same; we only add `notes`, `coachmarksSeen`, and `pageTurn` fields with safe defaults (existing users keep working).
+- Manifest schema and admin uploader — untouched.
+- Routes: still `/read/$bookId`.
+
+## 8. Files & touch list
+
+**Refactor (split for clarity & re-render isolation):**
+- `src/components/reader/PdfReader.tsx` — becomes a thin shell.
+- `src/components/reader/ReaderTopBar.tsx`
+- `src/components/reader/ReaderBottomBar.tsx` *(icons + labels)*
+- `src/components/reader/ReaderPage.tsx` *(memoized `<Page>` + watermark + selection pill)*
+- `src/components/reader/SelectionPopover.tsx` *(colour pills + add-note)*
+- `src/components/reader/NoteModal.tsx`
+- `src/components/reader/sheets/ContentsSheet.tsx`
+- `src/components/reader/sheets/SearchSheet.tsx`
+- `src/components/reader/sheets/NotesSheet.tsx`
+- `src/components/reader/sheets/DisplaySheet.tsx`
+- `src/components/reader/Coachmarks.tsx`
+- `src/lib/reader/use-pdf-cache.ts` *(page text cache + prefetch)*
+
+**Edit:**
+- `src/lib/reader/storage.ts` — add `notes`, `coachmarksSeen`, `pageTurn`, `brightness`.
+- `src/lib/reader/analytics.ts` — add `note_create`, `note_edit`, `note_delete` events.
+- `src/routes/read.$bookId.tsx` — pre-init worker, pass stable file prop.
+
+**Add deps:** none. `lucide-react` is already installed; we use it for all icons.
+
+## 9. Rollout order
+
+1. Split components + memoization (no UX change yet) → unblocks perf work.
+2. Worker pre-init, render-scale cap, neighbour prefetch, range-request streaming → **measure** before/after with the existing analytics.
+3. New bottom bar (icons + labels) and top bar with chapter title.
+4. Selection popover + note modal + notes sheet.
+5. Display sheet redesign + brightness.
+6. Coachmarks + empty/error polish.
+
+After step 2 the reader should feel instantly faster; after step 4 it should feel familiar.
