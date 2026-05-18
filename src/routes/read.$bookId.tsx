@@ -9,6 +9,18 @@ const PdfReader = lazy(() =>
   import("@/components/reader/PdfReader").then((m) => ({ default: m.PdfReader })),
 );
 
+// Pre-warm the PDF.js worker as soon as this route mounts so the first page
+// renders without waiting on a second network/parse hop.
+if (typeof window !== "undefined") {
+  void import("pdfjs-dist/build/pdf.worker.mjs?url").then(({ default: url }) => {
+    void import("react-pdf").then(({ pdfjs }) => {
+      if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+        pdfjs.GlobalWorkerOptions.workerSrc = url;
+      }
+    });
+  });
+}
+
 export const Route = createFileRoute("/read/$bookId")({
   ssr: false,
   loader: ({ params }) => {
