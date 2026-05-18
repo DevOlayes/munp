@@ -1,35 +1,60 @@
-// Mobile-first secure PDF reader.
-// - Single full-bleed PDF canvas, sized to container width (auto-fit + auto-resize).
-// - Top bar (title + menu) and bottom bar (page nav + tools). Tap PDF to toggle chrome.
-// - Swipe left/right to flip pages.
-// - TOC, bookmarks, highlights, search, settings, go-to live in bottom sheets on mobile;
-//   on desktop the TOC and Library expand to side rails.
-// - Anti-copy: native selection disabled (except when highlight mode is on), context
-//   menu disabled, drag disabled, watermark overlay.
+// Mobile-first secure PDF reader (v2 — faster, familiar, friendly).
+//
+// Highlights of this rewrite:
+// - Performance: capped devicePixelRatio render, memoized file prop, neighbour
+//   prefetch (hidden offscreen <Page>), cached page text for instant search,
+//   debounced search, real progress bar.
+// - UX: labeled bottom tool bar with lucide icons, top bar shows current
+//   chapter, tap-zones on the page (left = prev, right = next, center = chrome).
+// - Notes & highlights: selecting text pops a small toolbar (4 colors + Add
+//   note). A note modal asks the user to type the note before saving. Notes
+//   sheet lists notes + highlights, grouped by page.
+// - Display: theme, font size, brightness, page-turn style.
+// - Coachmarks: 3-step onboarding shown once per book.
+// - Security unchanged: copy/context-menu/drag disabled, watermark overlay,
+//   blob URL handling.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+import {
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  ChevronRight,
+  Highlighter,
+  Library,
+  MoreHorizontal,
+  Search,
+  StickyNote,
+  Type,
+  X,
+} from "lucide-react";
 
 import { loadManifest, type BookManifest, type TocItemType } from "@/lib/reader/manifest";
 import {
   loadState,
   saveState,
   uid,
-  type Bookmark,
+  type Bookmark as BookmarkT,
   type Highlight,
+  type Note,
   type ReaderState,
 } from "@/lib/reader/storage";
 import { logEvent } from "@/lib/reader/analytics";
 import type { Book } from "@/data/books";
 
-pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+}
 
 interface Props {
   book: Book;
-  pdfSource: string | { data: ArrayBuffer } | Blob; // URL, raw bytes, or Blob
-  manifest?: BookManifest | null; // pre-resolved (e.g. from upload). When null we fetch manifestUrl.
+  pdfSource: string | { data: ArrayBuffer } | Blob;
+  manifest?: BookManifest | null;
   manifestUrl?: string;
   userId?: string;
   buyerLabel?: string;
@@ -44,6 +69,13 @@ const FILTER_OPTIONS: Array<{ id: "all" | TocItemType; label: string }> = [
 
 const HIGHLIGHT_COLORS: Highlight["color"][] = ["yellow", "green", "pink", "blue"];
 
+const COLOR_DOT: Record<Highlight["color"], string> = {
+  yellow: "bg-yellow-400",
+  green: "bg-emerald-400",
+  pink: "bg-pink-400",
+  blue: "bg-sky-400",
+};
+
 const COLOR_BG: Record<Highlight["color"], string> = {
   yellow: "bg-yellow-400/30 border-yellow-300/60",
   green: "bg-emerald-400/30 border-emerald-300/60",
@@ -57,9 +89,16 @@ const THEME_BG: Record<ReaderState["theme"]["mode"], string> = {
   light: "bg-white",
 };
 
-type Sheet = null | "toc" | "library" | "settings" | "search" | "goto";
+type Sheet = null | "toc" | "notes" | "settings" | "search" | "goto";
 
-export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl, userId = "guest", buyerLabel = "Demo reader" }: Props) {
+export function PdfReader({
+  book,
+  pdfSource,
+  manifest: manifestProp,
+  manifestUrl,
+  userId = "guest",
+  buyerLabel = "Demo reader",
+}: Props) {
   const [state, setState] = useState<ReaderState | null>(null);
   const [manifest, setManifest] = useState<BookManifest | null>(manifestProp ?? null);
   const [numPages, setNumPages] = useState<number>(0);
@@ -68,17 +107,22 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
   const [tocFilter, setTocFilter] = useState<"all" | TocItemType>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchHits, setSearchHits] = useState<Array<{ page: number; snippet: string }>>([]);
-  const [pdfDoc, setPdfDoc] = useState<{ getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items: Array<{ str: string }> }> }> } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [showResume, setShowResume] = useState(false);
   const [width, setWidth] = useState(360);
-  const [highlightMode, setHighlightMode] = useState<Highlight["color"] | null>(null);
   const [chromeHidden, setChromeHidden] = useState(false);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [loadProgress, setLoadProgress] = useState<number>(0);
+  const [highlightMode, setHighlightMode] = useState(false);
+  const [selectionPop, setSelectionPop] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [noteModal, setNoteModal] = useState<{ initial?: string; highlightId?: string; pageOverride?: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pageOpenedAt = useRef<number>(Date.now());
   const sessionRef = useRef<{ open: boolean }>({ open: false });
+  const textCache = useRef<Map<number, string>>(new Map());
 
-  // Resolve PDF source — for Blob inputs we create an object URL so react-pdf gets a stable string
+  // ---- Resolve Blob → object URL ----
   useEffect(() => {
     if (pdfSource instanceof Blob) {
       const url = URL.createObjectURL(pdfSource);
@@ -88,14 +132,24 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
     setBlobUrl(null);
   }, [pdfSource]);
 
-  const resolvedFile = useMemo(() => {
+  // Stable file prop — avoids reparsing on every state change
+  const fileProp = useMemo(() => {
     if (blobUrl) return blobUrl;
     if (typeof pdfSource === "string") return pdfSource;
-    if (pdfSource instanceof Blob) return undefined; // waiting for blobUrl
+    if (pdfSource instanceof Blob) return undefined;
     return pdfSource;
   }, [blobUrl, pdfSource]);
 
-  // ----- Bootstrap state + manifest -----
+  const documentOptions = useMemo(
+    () => ({
+      // Render first page before the full PDF downloads
+      disableAutoFetch: true,
+      disableStream: false,
+    }),
+    [],
+  );
+
+  // ---- Bootstrap state + manifest ----
   useEffect(() => {
     let active = true;
     (async () => {
@@ -113,10 +167,9 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
     };
   }, [book.slug, manifestUrl, userId, manifestProp]);
 
-  // ----- Session start / end -----
+  // ---- Session ----
   useEffect(() => {
-    if (!state) return;
-    if (sessionRef.current.open) return;
+    if (!state || sessionRef.current.open) return;
     sessionRef.current.open = true;
     void logEvent(userId, book.slug, "session_start", { viewport: window.innerWidth }, state.analyticsEnabled);
     const end = () => {
@@ -131,24 +184,29 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
     };
   }, [state, userId, book.slug]);
 
-  // ----- Persist state debounced -----
+  // ---- Persist state (debounced) ----
   useEffect(() => {
     if (!state) return;
     const id = setTimeout(() => void saveState(userId, state), 250);
     return () => clearTimeout(id);
   }, [state, userId]);
 
-  // ----- Responsive page width -----
+  // ---- Responsive width ----
   useEffect(() => {
     if (!containerRef.current) return;
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width ?? 360;
-      // leave a small margin on desktop; full-bleed on phones
       const padding = w < 640 ? 8 : 32;
       setWidth(Math.max(280, Math.min(1024, w - padding)));
     });
     ro.observe(containerRef.current);
     return () => ro.disconnect();
+  }, []);
+
+  // Cap render scale — biggest mobile perf win
+  const devicePixelRatio = useMemo(() => {
+    if (typeof window === "undefined") return 1;
+    return Math.min(window.devicePixelRatio || 1, 1.5);
   }, []);
 
   const setPage = useCallback(
@@ -162,31 +220,33 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
       void logEvent(userId, book.slug, "page_view", { page: prev, durationMs: ms }, state.analyticsEnabled);
       if (origin === "toc") void logEvent(userId, book.slug, "toc_jump", { from: prev, to: clamped }, state.analyticsEnabled);
       setPageRaw(clamped);
-      setState({ ...state, lastPage: clamped });
+      setState((s) => (s ? { ...s, lastPage: clamped } : s));
     },
     [state, page, numPages, userId, book.slug],
   );
 
-  // ----- Keyboard shortcuts (desktop) -----
+  // ---- Keyboard shortcuts ----
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (sheet) return;
+      if (sheet || noteModal) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === "j") setPage(page + 1);
       else if (e.key === "ArrowLeft" || e.key === "k") setPage(page - 1);
-      else if (e.key === "/") { e.preventDefault(); setSheet("search"); }
-      else if (e.key === "g") setSheet("goto");
+      else if (e.key === "/") {
+        e.preventDefault();
+        setSheet("search");
+      } else if (e.key === "g") setSheet("goto");
       else if (e.key === "t") setSheet((v) => (v === "toc" ? null : "toc"));
-      else if (e.key === "b") void onAddBookmark();
+      else if (e.key === "b") void onToggleBookmark();
       else if (e.key === "F" && e.shiftKey) setChromeHidden((v) => !v);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, sheet, setPage]);
+  }, [page, sheet, noteModal, setPage]);
 
-  // ----- Swipe -----
+  // ---- Swipe ----
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -207,56 +267,167 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
     }
   };
 
-  const onAddBookmark = useCallback(async () => {
+  // ---- Tap zones (left/right/middle) ----
+  const onSurfaceClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Don't navigate on text-select interactions
+    if (window.getSelection?.()?.toString()) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    if (ratio < 0.3) setPage(page - 1);
+    else if (ratio > 0.7) setPage(page + 1);
+    else setChromeHidden((v) => !v);
+  };
+
+  // ---- Bookmarks ----
+  const isBookmarked = !!state?.bookmarks.some((b) => b.page === page);
+  const onToggleBookmark = useCallback(async () => {
     if (!state) return;
-    if (state.bookmarks.some((b) => b.page === page)) return;
-    const bm: Bookmark = { id: uid(), page, createdAt: Date.now() };
-    setState({ ...state, bookmarks: [...state.bookmarks, bm] });
-    void logEvent(userId, book.slug, "bookmark_create", { page }, state.analyticsEnabled);
+    const existing = state.bookmarks.find((b) => b.page === page);
+    if (existing) {
+      setState({ ...state, bookmarks: state.bookmarks.filter((b) => b.id !== existing.id) });
+      void logEvent(userId, book.slug, "bookmark_remove", { page }, state.analyticsEnabled);
+    } else {
+      const bm: BookmarkT = { id: uid(), page, createdAt: Date.now() };
+      setState({ ...state, bookmarks: [...state.bookmarks, bm] });
+      void logEvent(userId, book.slug, "bookmark_create", { page }, state.analyticsEnabled);
+    }
   }, [state, page, userId, book.slug]);
 
   const onRemoveBookmark = useCallback(
     (id: string) => {
       if (!state) return;
-      const bm = state.bookmarks.find((b) => b.id === id);
       setState({ ...state, bookmarks: state.bookmarks.filter((b) => b.id !== id) });
-      if (bm) void logEvent(userId, book.slug, "bookmark_remove", { page: bm.page }, state.analyticsEnabled);
     },
-    [state, userId, book.slug],
+    [state],
   );
 
+  // ---- Highlights & Notes ----
   const onAddHighlight = useCallback(
-    (color: Highlight["color"]) => {
+    (color: Highlight["color"], opts?: { withNote?: boolean }) => {
       if (!state) return;
-      const sel = window.getSelection?.()?.toString() ?? "";
-      const text = sel.trim().slice(0, 240) || `Page ${page} highlight`;
+      const text = selectionPop?.text?.trim().slice(0, 240) || `Page ${page} highlight`;
       const h: Highlight = { id: uid(), page, color, text, createdAt: Date.now() };
       setState({ ...state, highlights: [...state.highlights, h] });
       void logEvent(userId, book.slug, "highlight_create", { page, color, length: text.length }, state.analyticsEnabled);
       window.getSelection?.()?.removeAllRanges();
+      setSelectionPop(null);
+      if (opts?.withNote) setNoteModal({ highlightId: h.id, initial: "" });
     },
-    [state, page, userId, book.slug],
+    [state, page, userId, book.slug, selectionPop],
   );
 
-  const onSearch = useCallback(async () => {
-    if (!pdfDoc || !searchQuery.trim() || !numPages) return;
-    const q = searchQuery.trim().toLowerCase();
-    const hits: Array<{ page: number; snippet: string }> = [];
-    for (let p = 1; p <= numPages; p++) {
-      const pg = await pdfDoc.getPage(p);
-      const tc = await pg.getTextContent();
-      const text = tc.items.map((i) => i.str).join(" ");
-      const idx = text.toLowerCase().indexOf(q);
-      if (idx >= 0) {
-        const start = Math.max(0, idx - 40);
-        const end = Math.min(text.length, idx + q.length + 40);
-        hits.push({ page: p, snippet: (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "") });
+  const onSaveNote = useCallback(
+    (body: string) => {
+      if (!state || !noteModal) return;
+      const trimmed = body.trim();
+      if (!trimmed) {
+        setNoteModal(null);
+        return;
       }
-      if (hits.length >= 25) break;
+      if (noteModal.highlightId) {
+        setState({
+          ...state,
+          highlights: state.highlights.map((h) =>
+            h.id === noteModal.highlightId ? { ...h, note: trimmed } : h,
+          ),
+        });
+      } else {
+        const n: Note = {
+          id: uid(),
+          page: noteModal.pageOverride ?? page,
+          body: trimmed,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        setState({ ...state, notes: [...state.notes, n] });
+      }
+      setNoteModal(null);
+    },
+    [state, noteModal, page],
+  );
+
+  const onDeleteNote = (id: string) => {
+    if (!state) return;
+    setState({ ...state, notes: state.notes.filter((n) => n.id !== id) });
+  };
+  const onDeleteHighlight = (id: string) => {
+    if (!state) return;
+    setState({ ...state, highlights: state.highlights.filter((h) => h.id !== id) });
+  };
+
+  // ---- Text-selection popover (mobile-friendly) ----
+  useEffect(() => {
+    if (!highlightMode) return;
+    const handler = () => {
+      const sel = window.getSelection?.();
+      const text = sel?.toString() ?? "";
+      if (!text.trim() || !sel || sel.rangeCount === 0) {
+        setSelectionPop(null);
+        return;
+      }
+      try {
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        const container = containerRef.current?.getBoundingClientRect();
+        if (!container) return;
+        setSelectionPop({
+          x: rect.left + rect.width / 2 - container.left,
+          y: rect.top - container.top - 8,
+          text,
+        });
+      } catch {
+        setSelectionPop(null);
+      }
+    };
+    document.addEventListener("selectionchange", handler);
+    return () => document.removeEventListener("selectionchange", handler);
+  }, [highlightMode]);
+
+  // ---- Search (debounced + cached text) ----
+  useEffect(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!pdfDoc || !numPages || !q) {
+      setSearchHits([]);
+      return;
     }
-    setSearchHits(hits);
-    if (state) void logEvent(userId, book.slug, "search_query", { length: q.length, hits: hits.length }, state.analyticsEnabled);
-  }, [pdfDoc, searchQuery, numPages, state, userId, book.slug]);
+    let cancelled = false;
+    setSearching(true);
+    const id = setTimeout(async () => {
+      const hits: Array<{ page: number; snippet: string }> = [];
+      for (let p = 1; p <= numPages; p++) {
+        if (cancelled) return;
+        let text = textCache.current.get(p);
+        if (!text) {
+          try {
+            const pg = await pdfDoc.getPage(p);
+            const tc = await pg.getTextContent();
+            text = (tc.items as Array<{ str: string }>).map((i) => i.str).join(" ");
+            textCache.current.set(p, text);
+          } catch {
+            text = "";
+          }
+        }
+        const idx = text.toLowerCase().indexOf(q);
+        if (idx >= 0) {
+          const start = Math.max(0, idx - 40);
+          const end = Math.min(text.length, idx + q.length + 40);
+          hits.push({
+            page: p,
+            snippet: (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : ""),
+          });
+          if (hits.length >= 25) break;
+        }
+      }
+      if (cancelled) return;
+      setSearchHits(hits);
+      setSearching(false);
+      if (state) void logEvent(userId, book.slug, "search_query", { length: q.length, hits: hits.length }, state.analyticsEnabled);
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, pdfDoc, numPages]);
 
   const filteredToc = useMemo(() => {
     if (!manifest) return [];
@@ -265,6 +436,17 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
       .map((c) => ({ ...c, items: c.items.filter((i) => i.type === tocFilter) }))
       .filter((c) => c.items.length > 0);
   }, [manifest, tocFilter]);
+
+  // Current chapter label (top bar)
+  const currentChapter = useMemo(() => {
+    if (!manifest) return null;
+    let label: string | null = null;
+    for (const c of manifest.chapters) {
+      if (c.page <= page) label = c.title;
+      else break;
+    }
+    return label;
+  }, [manifest, page]);
 
   if (!state) {
     return <div className="grid min-h-screen place-items-center bg-zinc-950 text-zinc-500">Loading reader…</div>;
@@ -288,28 +470,25 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
             className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900"
             aria-label="Back"
           >
-            ←
+            <ArrowLeft className="size-5" />
           </button>
-          <button
-            onClick={() => setSheet("toc")}
-            className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900"
-            aria-label="Table of contents"
-          >
-            ☰
-          </button>
-          <div className="min-w-0 flex-1 truncate px-1 text-sm text-zinc-300">
-            {book.title}
-            {book.reader?.isDemo && (
-              <span className="ml-2 rounded bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                Demo
-              </span>
+          <div className="min-w-0 flex-1 truncate px-2">
+            <p className="truncate text-sm font-medium text-zinc-100">{book.title}</p>
+            {currentChapter && (
+              <p className="truncate text-[11px] text-zinc-500">{currentChapter}</p>
             )}
           </div>
-          <button onClick={() => setSheet("search")} className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900" aria-label="Search">
-            🔍
-          </button>
-          <button onClick={() => setSheet("settings")} className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900" aria-label="Settings">
-            Aa
+          {book.reader?.isDemo && (
+            <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              Demo
+            </span>
+          )}
+          <button
+            onClick={() => setSheet("settings")}
+            className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900"
+            aria-label="More"
+          >
+            <MoreHorizontal className="size-5" />
           </button>
         </header>
       )}
@@ -327,36 +506,51 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
             <button onClick={() => { setPage(state.lastPage); setShowResume(false); }} className="ml-1 font-semibold text-emerald-300">
               Jump
             </button>
-            <button onClick={() => setShowResume(false)} className="ml-2 text-zinc-500">✕</button>
+            <button onClick={() => setShowResume(false)} className="ml-2 text-zinc-500" aria-label="Dismiss">
+              ✕
+            </button>
           </div>
         )}
 
-        <div
-          className="flex-1 overflow-auto py-2 sm:py-6"
-          onDoubleClick={() => setChromeHidden((v) => !v)}
-        >
+        <div className="relative flex-1 overflow-auto py-2 sm:py-6" onClick={onSurfaceClick}>
           <div className="relative mx-auto" style={{ width }}>
             <Document
-              file={resolvedFile as any}
+              file={fileProp as any}
+              options={documentOptions}
+              onLoadProgress={({ loaded, total }) => {
+                if (total) setLoadProgress(Math.min(1, loaded / total));
+              }}
               onLoadSuccess={(p) => {
                 setNumPages(p.numPages);
-                setPdfDoc(p as unknown as typeof pdfDoc);
+                setPdfDoc(p);
+                setLoadProgress(1);
                 if (state.lastPage > 1 && state.lastPage <= p.numPages) {
                   setPageRaw(state.lastPage);
                 }
               }}
               onLoadError={(err) => console.error("PDF load error", err)}
-              loading={<div className="grid h-96 place-items-center text-sm text-zinc-500">Loading PDF…</div>}
+              loading={<LoadingSkeleton width={width} progress={loadProgress} />}
               error={<div className="grid h-96 place-items-center text-sm text-red-400">Failed to load PDF.</div>}
             >
-              <div className="relative shadow-2xl ring-1 ring-black/40" style={{ fontSize: `${state.theme.fontScale * 100}%` }}>
+              <div
+                className="relative shadow-2xl ring-1 ring-black/40"
+                style={{ fontSize: `${state.theme.fontScale * 100}%` }}
+              >
                 <Page
                   pageNumber={page}
                   width={width}
-                  renderTextLayer={false}
+                  devicePixelRatio={devicePixelRatio}
+                  renderTextLayer={highlightMode}
                   renderAnnotationLayer={false}
                 />
-                {/* Watermark overlay */}
+                {/* Brightness overlay */}
+                {state.theme.brightness < 1 && (
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-black"
+                    style={{ opacity: 1 - state.theme.brightness }}
+                  />
+                )}
+                {/* Watermark */}
                 <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden">
                   <div className="rotate-[-30deg] whitespace-nowrap text-[10vw] font-bold text-zinc-900/[0.05] sm:text-[8vw]">
                     {buyerLabel}
@@ -366,89 +560,130 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
                 {pageHighlights.length > 0 && (
                   <div className="pointer-events-none absolute left-2 top-2 flex max-w-[60%] flex-col gap-1">
                     {pageHighlights.map((h) => (
-                      <div key={h.id} className={`pointer-events-auto rounded border px-2 py-1 text-[10px] backdrop-blur ${COLOR_BG[h.color]}`}>
+                      <div
+                        key={h.id}
+                        className={`pointer-events-auto rounded border px-2 py-1 text-[10px] backdrop-blur ${COLOR_BG[h.color]}`}
+                        title={h.note ? `Note: ${h.note}` : undefined}
+                      >
                         {h.text}
+                        {h.note && <span className="ml-1 text-[9px] opacity-70">📝</span>}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
+
+              {/* Prefetch neighbours offscreen for instant flips */}
+              <div className="pointer-events-none invisible absolute -left-[9999px] top-0">
+                {page + 1 <= numPages && (
+                  <Page pageNumber={page + 1} width={width} devicePixelRatio={devicePixelRatio} renderTextLayer={false} renderAnnotationLayer={false} />
+                )}
+                {page - 1 >= 1 && (
+                  <Page pageNumber={page - 1} width={width} devicePixelRatio={devicePixelRatio} renderTextLayer={false} renderAnnotationLayer={false} />
+                )}
+              </div>
             </Document>
           </div>
+
+          {/* Selection popover */}
+          {selectionPop && (
+            <div
+              className="pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-full items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900/95 px-2 py-1.5 shadow-2xl backdrop-blur"
+              style={{ left: selectionPop.x, top: selectionPop.y }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {HIGHLIGHT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => onAddHighlight(c)}
+                  className={`size-6 rounded-full border border-zinc-600 ${COLOR_DOT[c]}`}
+                  aria-label={`Highlight ${c}`}
+                />
+              ))}
+              <div className="mx-1 h-5 w-px bg-zinc-700" />
+              <button
+                onClick={() => onAddHighlight("yellow", { withNote: true })}
+                className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-zinc-100 hover:bg-zinc-800"
+              >
+                <StickyNote className="size-3.5" />
+                Add note
+              </button>
+            </div>
+          )}
         </div>
 
         {/* BOTTOM BAR */}
         {!chromeHidden && (
-          <div className="flex h-14 shrink-0 items-center gap-1 border-t border-zinc-900 bg-zinc-950/95 px-2 backdrop-blur sm:gap-2 sm:px-4">
-            <button
-              onClick={() => setPage(page - 1)}
-              disabled={page <= 1}
-              className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900 disabled:opacity-30"
-              aria-label="Previous page"
-            >
-              ◀
-            </button>
-            <button
-              onClick={() => setSheet("goto")}
-              className="flex h-10 min-w-[88px] items-center justify-center rounded-lg bg-zinc-900 px-3 font-mono text-xs text-zinc-300 hover:bg-zinc-800"
-            >
-              {page} / {numPages || "…"}
-            </button>
-            <button
-              onClick={() => setPage(page + 1)}
-              disabled={!!numPages && page >= numPages}
-              className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900 disabled:opacity-30"
-              aria-label="Next page"
-            >
-              ▶
-            </button>
-            <div className="relative ml-1 h-1.5 flex-1 rounded-full bg-zinc-900">
-              <div
-                className="h-full rounded-full bg-emerald-500/60 transition-all"
-                style={{ width: `${numPages ? (page / numPages) * 100 : 0}%` }}
-              />
-              {manifest?.chapters.map((c) => (
-                <div
-                  key={`tick-${c.page}-${c.title}`}
-                  className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-700"
-                  style={{ left: numPages ? `${(c.page / numPages) * 100}%` : 0 }}
-                  title={c.title}
-                />
-              ))}
-            </div>
-            <button onClick={onAddBookmark} className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900" aria-label="Bookmark">
-              🔖
-            </button>
-            <div className="relative">
+          <div className="shrink-0 border-t border-zinc-900 bg-zinc-950/95 backdrop-blur">
+            {/* Scrubber */}
+            <div className="flex items-center gap-2 px-3 py-2">
               <button
-                onClick={() => setHighlightMode((c) => (c ? null : "yellow"))}
-                className={`flex size-10 items-center justify-center rounded-lg hover:bg-zinc-900 ${highlightMode ? "bg-zinc-900 text-emerald-300" : "text-zinc-300"}`}
-                aria-label="Highlight"
+                onClick={() => setPage(page - 1)}
+                disabled={page <= 1}
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900 disabled:opacity-30"
+                aria-label="Previous page"
               >
-                🖍
+                <ChevronLeft className="size-5" />
               </button>
-              {highlightMode && (
-                <div className="absolute bottom-12 right-0 z-20 flex gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1 shadow-xl">
-                  {HIGHLIGHT_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => onAddHighlight(c)}
-                      className={`size-7 rounded ${COLOR_BG[c]} border`}
-                      aria-label={`Highlight ${c}`}
-                    />
-                  ))}
-                </div>
-              )}
+              <div className="relative h-1.5 flex-1 rounded-full bg-zinc-900">
+                <div
+                  className="h-full rounded-full bg-emerald-500/60 transition-all"
+                  style={{ width: `${numPages ? (page / numPages) * 100 : 0}%` }}
+                />
+                {manifest?.chapters.map((c) => (
+                  <div
+                    key={`tick-${c.page}-${c.title}`}
+                    className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-700"
+                    style={{ left: numPages ? `${(c.page / numPages) * 100}%` : 0 }}
+                    title={c.title}
+                  />
+                ))}
+              </div>
+              <button
+                onClick={() => setSheet("goto")}
+                className="shrink-0 rounded-md bg-zinc-900 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800"
+              >
+                {page} / {numPages || "…"}
+              </button>
+              <button
+                onClick={() => setPage(page + 1)}
+                disabled={!!numPages && page >= numPages}
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900 disabled:opacity-30"
+                aria-label="Next page"
+              >
+                <ChevronRight className="size-5" />
+              </button>
             </div>
-            <button onClick={() => setSheet("library")} className="flex size-10 items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-900" aria-label="Library">
-              📑
-            </button>
+            {/* Labeled tools */}
+            <div className="flex items-stretch justify-around gap-1 overflow-x-auto px-2 pb-2 pt-0.5">
+              <ToolButton icon={<Library className="size-5" />} label="Contents" onClick={() => setSheet("toc")} />
+              <ToolButton icon={<Search className="size-5" />} label="Search" onClick={() => setSheet("search")} />
+              <ToolButton
+                icon={isBookmarked ? <BookmarkCheck className="size-5 text-emerald-400" /> : <Bookmark className="size-5" />}
+                label={isBookmarked ? "Saved" : "Bookmark"}
+                onClick={onToggleBookmark}
+                active={isBookmarked}
+              />
+              <ToolButton
+                icon={<Highlighter className="size-5" />}
+                label="Highlight"
+                onClick={() => setHighlightMode((v) => !v)}
+                active={highlightMode}
+              />
+              <ToolButton icon={<StickyNote className="size-5" />} label="Notes" onClick={() => setSheet("notes")} />
+              <ToolButton icon={<Type className="size-5" />} label="Display" onClick={() => setSheet("settings")} />
+            </div>
+            {highlightMode && (
+              <p className="border-t border-zinc-900 px-3 py-1.5 text-center text-[11px] text-emerald-300/80">
+                Highlight mode: select text on the page to mark or add a note.
+              </p>
+            )}
           </div>
         )}
       </main>
 
       {/* SHEETS */}
-      <Sheet open={sheet === "toc"} title="Contents" onClose={closeSheet}>
+      <SheetView open={sheet === "toc"} title="Contents" onClose={closeSheet}>
         <div className="mb-3 flex flex-wrap gap-1">
           {FILTER_OPTIONS.map((f) => (
             <button
@@ -497,25 +732,30 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
             ))}
           </ul>
         )}
-      </Sheet>
+      </SheetView>
 
-      <Sheet open={sheet === "library"} title="Your marks" onClose={closeSheet}>
-        <Library state={state} onJump={(p) => { setPage(p, "bookmark"); closeSheet(); }} onRemoveBookmark={onRemoveBookmark} />
-      </Sheet>
+      <SheetView open={sheet === "notes"} title="Notes, highlights & bookmarks" onClose={closeSheet}>
+        <NotesPanel
+          state={state}
+          onJump={(p) => { setPage(p, "bookmark"); closeSheet(); }}
+          onRemoveBookmark={onRemoveBookmark}
+          onDeleteNote={onDeleteNote}
+          onDeleteHighlight={onDeleteHighlight}
+          onAddPageNote={() => setNoteModal({ initial: "", pageOverride: page })}
+          currentPage={page}
+        />
+      </SheetView>
 
-      <Sheet open={sheet === "search"} title="Search this book" onClose={closeSheet}>
+      <SheetView open={sheet === "search"} title="Search this book" onClose={closeSheet}>
         <div className="flex gap-2">
           <input
             autoFocus
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && onSearch()}
-            placeholder="Search text…"
+            placeholder="Type to search…"
             className="h-11 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-500"
           />
-          <button onClick={onSearch} className="h-11 rounded-md bg-emerald-500 px-4 text-sm font-semibold text-zinc-950">
-            Find
-          </button>
+          {searching && <span className="self-center text-xs text-zinc-500">searching…</span>}
         </div>
         <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto">
           {searchHits.map((h, i) => (
@@ -528,11 +768,13 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
               </button>
             </li>
           ))}
-          {searchQuery && searchHits.length === 0 && <li className="py-4 text-center text-xs text-zinc-500">No results.</li>}
+          {searchQuery && !searching && searchHits.length === 0 && (
+            <li className="py-4 text-center text-xs text-zinc-500">No results.</li>
+          )}
         </ul>
-      </Sheet>
+      </SheetView>
 
-      <Sheet open={sheet === "goto"} title="Go to page" onClose={closeSheet}>
+      <SheetView open={sheet === "goto"} title="Go to page" onClose={closeSheet}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -556,9 +798,9 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
           </button>
         </form>
         <p className="mt-2 text-xs text-zinc-500">1 — {numPages || "?"}</p>
-      </Sheet>
+      </SheetView>
 
-      <Sheet open={sheet === "settings"} title="Reading settings" onClose={closeSheet}>
+      <SheetView open={sheet === "settings"} title="Display" onClose={closeSheet}>
         <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500">Theme</p>
         <div className="mb-4 grid grid-cols-3 gap-2">
           {(["dark", "sepia", "light"] as const).map((m) => (
@@ -571,18 +813,66 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
             </button>
           ))}
         </div>
-        <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500">Page size</p>
-        <input
-          type="range"
-          min={0.85}
-          max={1.4}
-          step={0.05}
-          value={state.theme.fontScale}
-          onChange={(e) => setState({ ...state, theme: { ...state.theme, fontScale: Number(e.target.value) } })}
-          className="w-full accent-emerald-500"
-        />
-        <label className="mt-4 flex items-center justify-between text-sm text-zinc-300">
-          <span>Reading analytics</span>
+        <div className="mb-4">
+          <div className="mb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            <span>Font size</span>
+            <span>{Math.round(state.theme.fontScale * 100)}%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setState({ ...state, theme: { ...state.theme, fontScale: Math.max(0.85, state.theme.fontScale - 0.05) } })}
+              className="size-9 rounded-md border border-zinc-800 text-sm font-bold text-zinc-300"
+            >
+              A−
+            </button>
+            <input
+              type="range"
+              min={0.85}
+              max={1.4}
+              step={0.05}
+              value={state.theme.fontScale}
+              onChange={(e) => setState({ ...state, theme: { ...state.theme, fontScale: Number(e.target.value) } })}
+              className="flex-1 accent-emerald-500"
+            />
+            <button
+              onClick={() => setState({ ...state, theme: { ...state.theme, fontScale: Math.min(1.4, state.theme.fontScale + 0.05) } })}
+              className="size-9 rounded-md border border-zinc-800 text-base font-bold text-zinc-300"
+            >
+              A+
+            </button>
+          </div>
+        </div>
+        <div className="mb-4">
+          <div className="mb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            <span>Brightness</span>
+            <span>{Math.round(state.theme.brightness * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min={0.4}
+            max={1}
+            step={0.05}
+            value={state.theme.brightness}
+            onChange={(e) => setState({ ...state, theme: { ...state.theme, brightness: Number(e.target.value) } })}
+            className="w-full accent-emerald-500"
+          />
+        </div>
+        <div className="mb-4">
+          <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500">Page turn</p>
+          <div className="grid grid-cols-3 gap-2">
+            {(["slide", "fade", "instant"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setState({ ...state, theme: { ...state.theme, pageTurn: t } })}
+                className={`rounded-md border px-2 py-2 text-xs capitalize ${state.theme.pageTurn === t ? "border-emerald-500 text-emerald-300" : "border-zinc-800 text-zinc-300"}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="flex items-center justify-between text-sm text-zinc-300">
+          <span>Anonymous reading stats</span>
           <input
             type="checkbox"
             checked={state.analyticsEnabled}
@@ -594,17 +884,85 @@ export function PdfReader({ book, pdfSource, manifest: manifestProp, manifestUrl
           onClick={() => { setChromeHidden(true); closeSheet(); }}
           className="mt-4 flex h-11 w-full items-center justify-center rounded-lg border border-zinc-800 text-sm font-semibold text-zinc-200 hover:bg-zinc-900"
         >
-          Hide controls (tap PDF to show)
+          Hide controls (tap page center to show)
         </button>
-        <p className="mt-3 hidden text-[10px] text-zinc-600 sm:block">
-          Shortcuts: ←/→ pages · b bookmark · / search · g go to · t toc · Shift+F focus
-        </p>
-      </Sheet>
+      </SheetView>
+
+      {/* Note modal */}
+      {noteModal && (
+        <NoteModalView
+          initial={noteModal.initial ?? ""}
+          page={noteModal.pageOverride ?? page}
+          onCancel={() => setNoteModal(null)}
+          onSave={onSaveNote}
+        />
+      )}
+
+      {/* Coachmarks */}
+      {!state.coachmarksSeen && numPages > 0 && (
+        <Coachmarks onDone={() => setState({ ...state, coachmarksSeen: true })} />
+      )}
     </div>
   );
 }
 
-function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+// ---------- Subcomponents ----------
+
+function ToolButton({
+  icon,
+  label,
+  onClick,
+  active,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-colors ${active ? "bg-emerald-500/10 text-emerald-300" : "text-zinc-300 hover:bg-zinc-900"}`}
+    >
+      {icon}
+      <span className="text-[10px] font-medium leading-none">{label}</span>
+    </button>
+  );
+}
+
+function LoadingSkeleton({ width, progress }: { width: number; progress: number }) {
+  const height = Math.round(width * 1.414);
+  return (
+    <div className="mx-auto" style={{ width }}>
+      <div
+        className="relative animate-pulse rounded bg-zinc-900/60 shadow-2xl ring-1 ring-black/40"
+        style={{ height }}
+      >
+        <div className="absolute inset-x-6 top-1/2 -translate-y-1/2">
+          <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${Math.max(5, Math.round(progress * 100))}%` }}
+            />
+          </div>
+          <p className="text-center text-[11px] text-zinc-500">Loading PDF… {Math.round(progress * 100)}%</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SheetView({
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -622,8 +980,12 @@ function Sheet({ open, title, onClose, children }: { open: boolean; title: strin
         <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-zinc-800 sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-          <button onClick={onClose} className="flex size-9 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100">
-            ✕
+          <button
+            onClick={onClose}
+            className="flex size-9 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
+            aria-label="Close"
+          >
+            <X className="size-4" />
           </button>
         </div>
         {children}
@@ -632,12 +994,28 @@ function Sheet({ open, title, onClose, children }: { open: boolean; title: strin
   );
 }
 
-function Library({ state, onJump, onRemoveBookmark }: { state: ReaderState; onJump: (p: number) => void; onRemoveBookmark: (id: string) => void }) {
-  const [tab, setTab] = useState<"bookmarks" | "highlights">("bookmarks");
+function NotesPanel({
+  state,
+  onJump,
+  onRemoveBookmark,
+  onDeleteNote,
+  onDeleteHighlight,
+  onAddPageNote,
+  currentPage,
+}: {
+  state: ReaderState;
+  onJump: (p: number) => void;
+  onRemoveBookmark: (id: string) => void;
+  onDeleteNote: (id: string) => void;
+  onDeleteHighlight: (id: string) => void;
+  onAddPageNote: () => void;
+  currentPage: number;
+}) {
+  const [tab, setTab] = useState<"notes" | "highlights" | "bookmarks">("notes");
   return (
     <div>
       <div className="mb-3 flex gap-1">
-        {(["bookmarks", "highlights"] as const).map((t) => (
+        {(["notes", "highlights", "bookmarks"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -647,9 +1025,70 @@ function Library({ state, onJump, onRemoveBookmark }: { state: ReaderState; onJu
           </button>
         ))}
       </div>
-      {tab === "bookmarks" ? (
+
+      {tab === "notes" && (
+        <>
+          <button
+            onClick={onAddPageNote}
+            className="mb-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs font-semibold text-emerald-300"
+          >
+            <StickyNote className="size-4" />
+            Add note on page {currentPage}
+          </button>
+          <ul className="space-y-2">
+            {state.notes.length === 0 && (
+              <li className="py-4 text-center text-xs text-zinc-500">
+                No notes yet. Tap the button above to add one.
+              </li>
+            )}
+            {state.notes.slice().sort((a, b) => a.page - b.page).map((n) => (
+              <li key={n.id} className="rounded-md border border-zinc-900 p-2">
+                <div className="flex items-start gap-2">
+                  <button onClick={() => onJump(n.page)} className="flex-1 text-left">
+                    <p className="font-mono text-[10px] text-emerald-300">Page {n.page}</p>
+                    <p className="whitespace-pre-wrap text-xs text-zinc-200">{n.body}</p>
+                  </button>
+                  <button onClick={() => onDeleteNote(n.id)} className="text-[10px] text-zinc-500 hover:text-red-400">
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {tab === "highlights" && (
         <ul className="space-y-2">
-          {state.bookmarks.length === 0 && <li className="py-4 text-center text-xs text-zinc-500">No bookmarks yet.</li>}
+          {state.highlights.length === 0 && (
+            <li className="py-4 text-center text-xs text-zinc-500">
+              Turn on Highlight mode, then select text on the page.
+            </li>
+          )}
+          {state.highlights.slice().sort((a, b) => a.page - b.page).map((h) => (
+            <li key={h.id}>
+              <div className={`rounded-md border p-2 ${COLOR_BG[h.color]}`}>
+                <div className="flex items-start gap-2">
+                  <button onClick={() => onJump(h.page)} className="flex-1 text-left">
+                    <p className="font-mono text-[10px] text-zinc-200/70">Page {h.page}</p>
+                    <p className="text-xs text-zinc-100">{h.text}</p>
+                    {h.note && <p className="mt-1 rounded bg-black/30 px-2 py-1 text-[11px] text-zinc-100">📝 {h.note}</p>}
+                  </button>
+                  <button onClick={() => onDeleteHighlight(h.id)} className="text-[10px] text-zinc-100/70 hover:text-red-300">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {tab === "bookmarks" && (
+        <ul className="space-y-2">
+          {state.bookmarks.length === 0 && (
+            <li className="py-4 text-center text-xs text-zinc-500">No bookmarks yet.</li>
+          )}
           {state.bookmarks.slice().sort((a, b) => a.page - b.page).map((b) => (
             <li key={b.id} className="flex items-start gap-2 rounded-md border border-zinc-900 p-2">
               <button onClick={() => onJump(b.page)} className="flex-1 text-left">
@@ -662,23 +1101,85 @@ function Library({ state, onJump, onRemoveBookmark }: { state: ReaderState; onJu
             </li>
           ))}
         </ul>
-      ) : (
-        <ul className="space-y-2">
-          {state.highlights.length === 0 && (
-            <li className="py-4 text-center text-xs text-zinc-500">
-              Tap 🖍 then select text on a page to highlight.
-            </li>
-          )}
-          {state.highlights.slice().sort((a, b) => a.page - b.page).map((h) => (
-            <li key={h.id}>
-              <button onClick={() => onJump(h.page)} className={`w-full rounded-md border p-2 text-left ${COLOR_BG[h.color]}`}>
-                <p className="font-mono text-[10px] text-zinc-200/70">Page {h.page}</p>
-                <p className="text-xs text-zinc-100">{h.text}</p>
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
+    </div>
+  );
+}
+
+function NoteModalView({
+  initial,
+  page,
+  onCancel,
+  onSave,
+}: {
+  initial: string;
+  page: number;
+  onCancel: () => void;
+  onSave: (body: string) => void;
+}) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" onClick={onCancel}>
+      <div className="absolute inset-0 bg-black/70" />
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md rounded-t-2xl border-t border-zinc-800 bg-zinc-950 p-5 shadow-2xl sm:m-4 sm:rounded-2xl sm:border"
+      >
+        <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-zinc-800 sm:hidden" />
+        <h3 className="mb-1 text-sm font-semibold text-zinc-100">Note on page {page}</h3>
+        <p className="mb-3 text-xs text-zinc-500">Type whatever you want to remember about this page.</p>
+        <textarea
+          autoFocus
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="Your note…"
+          rows={5}
+          className="w-full resize-none rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+        />
+        <div className="mt-3 flex justify-end gap-2">
+          <button
+            onClick={onCancel}
+            className="h-10 rounded-md border border-zinc-800 px-4 text-sm font-semibold text-zinc-300 hover:bg-zinc-900"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onSave(value)}
+            disabled={!value.trim()}
+            className="h-10 rounded-md bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
+          >
+            Save note
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Coachmarks({ onDone }: { onDone: () => void }) {
+  const steps = [
+    { title: "Tap edges to flip", body: "Tap the left third of the page to go back, the right third to go forward, and the middle to hide controls." },
+    { title: "Highlight & take notes", body: "Tap Highlight, then select text. A small bar appears to pick a color or add a note." },
+    { title: "Make it yours", body: "Use Display to change theme, font size, brightness, and how pages turn." },
+  ];
+  const [i, setI] = useState(0);
+  const step = steps[i];
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-4 sm:items-center">
+      <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-950 p-5 text-center shadow-2xl">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">Tip {i + 1} / {steps.length}</p>
+        <h3 className="mt-1 text-base font-semibold text-zinc-100">{step.title}</h3>
+        <p className="mt-2 text-sm text-zinc-400">{step.body}</p>
+        <div className="mt-4 flex justify-between gap-2">
+          <button onClick={onDone} className="text-xs text-zinc-500 hover:text-zinc-200">Skip</button>
+          <button
+            onClick={() => (i + 1 < steps.length ? setI(i + 1) : onDone())}
+            className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950"
+          >
+            {i + 1 < steps.length ? "Next" : "Got it"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

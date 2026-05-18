@@ -20,9 +20,19 @@ export interface Bookmark {
   createdAt: number;
 }
 
+export interface Note {
+  id: string;
+  page: number;
+  body: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface ReaderTheme {
   mode: "dark" | "sepia" | "light";
   fontScale: number; // 0.85 – 1.4
+  brightness: number; // 0.4 – 1
+  pageTurn: "slide" | "fade" | "instant";
 }
 
 export interface ReaderState {
@@ -31,8 +41,10 @@ export interface ReaderState {
   totalPages?: number;
   bookmarks: Bookmark[];
   highlights: Highlight[];
+  notes: Note[];
   theme: ReaderTheme;
   analyticsEnabled: boolean;
+  coachmarksSeen: boolean;
   updatedAt: number;
 }
 
@@ -40,8 +52,10 @@ const DEFAULT: Omit<ReaderState, "bookId"> = {
   lastPage: 1,
   bookmarks: [],
   highlights: [],
-  theme: { mode: "dark", fontScale: 1 },
+  notes: [],
+  theme: { mode: "dark", fontScale: 1, brightness: 1, pageTurn: "slide" },
   analyticsEnabled: true,
+  coachmarksSeen: false,
   updatedAt: 0,
 };
 
@@ -50,8 +64,26 @@ function k(userId: string, bookId: string) {
 }
 
 export async function loadState(userId: string, bookId: string): Promise<ReaderState> {
-  const v = (await get<ReaderState>(k(userId, bookId))) ?? null;
-  return v ?? { bookId, ...DEFAULT };
+  const v = (await get<Partial<ReaderState>>(k(userId, bookId))) ?? null;
+  if (!v) return { bookId, ...DEFAULT };
+  // migrate older shapes
+  return {
+    bookId,
+    lastPage: v.lastPage ?? 1,
+    totalPages: v.totalPages,
+    bookmarks: v.bookmarks ?? [],
+    highlights: v.highlights ?? [],
+    notes: v.notes ?? [],
+    theme: {
+      mode: v.theme?.mode ?? "dark",
+      fontScale: v.theme?.fontScale ?? 1,
+      brightness: v.theme?.brightness ?? 1,
+      pageTurn: v.theme?.pageTurn ?? "slide",
+    },
+    analyticsEnabled: v.analyticsEnabled ?? true,
+    coachmarksSeen: v.coachmarksSeen ?? false,
+    updatedAt: v.updatedAt ?? 0,
+  };
 }
 
 export async function saveState(userId: string, state: ReaderState): Promise<void> {
