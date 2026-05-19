@@ -9,15 +9,17 @@ const PdfReader = lazy(() =>
   import("@/components/reader/PdfReader").then((m) => ({ default: m.PdfReader })),
 );
 
-// Pre-warm the PDF.js worker as soon as this route mounts so the first page
-// renders without waiting on a second network/parse hop.
+// Pre-warm the PDF.js worker so the first page renders without waiting on a
+// second parse hop. Use `new URL(..., import.meta.url)` so the worker resolves
+// to an absolute URL — a bare specifier resolves relative to the current route.
 if (typeof window !== "undefined") {
-  void import("pdfjs-dist/build/pdf.worker.mjs?url").then(({ default: url }) => {
-    void import("react-pdf").then(({ pdfjs }) => {
-      if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-        pdfjs.GlobalWorkerOptions.workerSrc = url;
-      }
-    });
+  void import("react-pdf").then(({ pdfjs }) => {
+    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        "pdfjs-dist/build/pdf.worker.min.mjs",
+        import.meta.url,
+      ).toString();
+    }
   });
 }
 
