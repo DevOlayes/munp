@@ -16,7 +16,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import {
@@ -47,9 +46,14 @@ import {
 import { logEvent } from "@/lib/reader/analytics";
 import type { Book } from "@/data/books";
 
-if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-}
+// Resolve the PDF.js worker to an absolute URL. Using `new URL(..., import.meta.url)`
+// is Vite's recommended pattern and avoids the bare-specifier fallback that made the
+// browser request "/read/pdf.worker.mjs" (which returned the SPA HTML).
+const PDF_WORKER_URL = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url,
+).toString();
+pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
 
 interface Props {
   book: Book;
