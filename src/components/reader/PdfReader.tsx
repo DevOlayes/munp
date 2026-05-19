@@ -146,8 +146,8 @@ export function PdfReader({
 
   const documentOptions = useMemo(
     () => ({
-      // Render first page before the full PDF downloads
-      disableAutoFetch: true,
+      // Keep auto-fetch on — disabling it requires HTTP Range support and stalls
+      // for small bundled PDFs served without Range headers.
       disableStream: false,
     }),
     [],
