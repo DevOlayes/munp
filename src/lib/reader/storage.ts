@@ -53,7 +53,7 @@ const DEFAULT: Omit<ReaderState, "bookId"> = {
   bookmarks: [],
   highlights: [],
   notes: [],
-  theme: { mode: "dark", fontScale: 1, brightness: 1, pageTurn: "slide" },
+  theme: { mode: "light", fontScale: 1, brightness: 1, pageTurn: "slide" },
   analyticsEnabled: true,
   coachmarksSeen: false,
   updatedAt: 0,
