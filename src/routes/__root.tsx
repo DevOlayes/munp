@@ -66,7 +66,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#09090b" },
+      { name: "theme-color", content: "#fbfbfd" },
       { title: "Fortuna — AI & Money E-books for the Digital Operator" },
       {
         name: "description",
