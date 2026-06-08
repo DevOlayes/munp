@@ -1,35 +1,63 @@
-# Editorial Refresh + Light Reader
+# OPay Automatic Payments + User Accounts
 
-Implement the selected **High-contrast editorial** direction site-wide and bring the reader into the light "Indigo Scholar" system. Palette and fonts stay locked (bg `#fbfbfd`, ink `#0f0f1a`, indigo `#4f46e5`, soft wash `#e0e7ff`; Space Grotesk display, Plus Jakarta body). This is presentation-only — no backend, data, or routing changes.
+Replace the current demo/manual-transfer checkout with OPay's hosted Cashier (Express Checkout) flow, backed by Lovable Cloud. Buyers sign in, pay on OPay's hosted page, and access is granted automatically once OPay confirms the payment via a signed webhook.
 
-## 1. Homepage (`src/routes/index.tsx`)
-Rework to match the chosen prototype:
-- **Hero**: eyebrow badge with pulsing dot, oversized two-line headline (`text-6xl`→`text-8xl`, tight tracking, indigo italic accent word), subcopy, and the two CTAs moved into a right-hand column (filled indigo "Browse the catalog" with the hard-shadow hover, outlined "My Library").
-- **Stats**: full-width 4-up row on a top hairline, big Space Grotesk numerals with uppercase tracked labels.
-- **Catalog**: section eyebrow + heading, 2-col card grid using the refined card (below).
-- Keep all existing sections (testimonials, inner-circle band, FAQ, footer) but restyle the **Inner Circle** band to the dark rounded callout with the faint rotated grid texture and indigo CTA.
+## How the OPay flow works (from their docs)
 
-## 2. Cards & covers (`src/components/book-card.tsx`, `src/components/book-cover.tsx`)
-- White card, hairline border, indigo border + heading color on hover, rounded-3xl.
-- Banner area keeps the generated illustration with floating category + level chips.
-- Body: title with star rating inline, description, uppercase tracked metadata row (chapters · hrs · quizzes), divider, then price + "View course" pill that fills indigo on hover.
+```text
+Buyer clicks "Pay with OPay"
+   -> our server creates an order row (status: pending)
+   -> our server calls OPay Cashier Create (HMAC-SHA512 signed) 
+   -> OPay returns cashierUrl
+   -> we redirect buyer to cashierUrl (card / bank transfer / OPay wallet / USSD)
+   -> buyer pays, OPay redirects them back to /payment/return
+   -> SEPARATELY, OPay POSTs a signed callback to /api/public/opay/callback
+        -> we verify signature, mark order paid, grant entitlement
+   -> return page polls order status and, once paid, opens the reader
+```
 
-## 3. Editorial pass on remaining pages/sections
-Carry the same hairlines, oversized Space Grotesk headings, eyebrow labels, and indigo pill buttons to:
-- `book.$slug.tsx`, `library.tsx`, `checkout.$slug.tsx`, `login.tsx`, `recover.tsx`
-- `testimonial-wall.tsx`, `faq.tsx`, `site-header.tsx`, `site-footer.tsx`, `whatsapp-cta.tsx`, `live-ticker.tsx`
-- Tighten spacing/type scale so it reads as one editorial system rather than generic cards.
+Endpoints: sandbox `https://testapi.opaycheckout.com/api/v1/international/cashier/create`, live `https://liveapi.opaycheckout.com/...`. Requests need headers `Authorization: Bearer {PublicKey}`, `MerchantId`, and a body signature (HMAC-SHA512 of the sorted-by-key JSON payload using the Private Key). Amounts are in minor units (kobo) — NGN price × 100.
 
-## 4. Reader → light Indigo Scholar (`src/components/reader/PdfReader.tsx`, `src/routes/read.$bookId.tsx`)
-- Restyle all reader **chrome** (top bar, bottom toolbar, side sheets, modals, coachmarks, selection popover) from the current dark `zinc-*` styling to the light system: `bg-background`, `card`/`border` surfaces, `ink` text, indigo accents.
-- **Default reading mode → light**; keep `dark` and `sepia` as selectable page-background options in settings (page canvas background only).
-- Update `storage.ts` default `theme.mode` from `"dark"` to `"light"` (new readers default light; existing saved prefs preserved).
-- Update the loading / "not readable yet" / not-found states in `read.$bookId.tsx` from `bg-zinc-950` to the light system.
+## 1. Enable Lovable Cloud
+Provision the backend (database, auth, secrets, server runtime). Required to securely hold the OPay Private Key, sign requests, store orders, and receive the webhook.
 
-## 5. Memory update
-Update `mem://index.md` Core: reader is now **light by default** (dark/sepia kept as optional reading-page modes) and note the high-contrast editorial direction (oversized Space Grotesk, hairline dividers, indigo pill buttons, hard-shadow hover on primary CTA).
+## 2. Secrets
+Store OPay credentials via the secure secrets form (server-only, never in the bundle):
+`OPAY_MERCHANT_ID`, `OPAY_PUBLIC_KEY`, `OPAY_SECRET_KEY`, and `OPAY_ENV` (set to `sandbox` now, flip to `live` later).
+
+## 3. Database (migration with GRANTs + RLS)
+- `profiles` — id (FK auth.users), email, display_name; auto-created on signup via trigger.
+- `app_role` enum (`admin`, `user`) + `user_roles` table + `has_role()` security-definer function (admin gate, no roles on profiles).
+- `orders` — id, user_id, book_slug, reference (unique), opay_order_no, amount_kobo, currency, status (`pending|paid|failed|cancelled`), created_at, paid_at. RLS: users read their own orders; inserts/writes happen server-side.
+- `entitlements` — user_id, book_slug, source (`purchase|manual`), granted_at, unique(user_id, book_slug). RLS: users read their own.
+Each table gets explicit GRANTs (authenticated + service_role) and RLS policies scoped to `auth.uid()`.
+
+## 4. Authentication (real accounts)
+- Email/password + Google sign-in (Lovable defaults) on a redesigned `/login` (and signup) in the Indigo Scholar style.
+- `_authenticated/` layout gate (integration-managed) for reader/library/checkout actions; public pages stay public.
+- Root `onAuthStateChange` listener for cache invalidation.
+
+## 5. Server logic
+- `createOpayCheckout` server fn (auth-protected): validates book + price, creates a `pending` order with a unique reference, builds the signed Cashier Create request, returns `cashierUrl`. Reads OPay secrets inside the handler.
+- `getOrderStatus` server fn (auth-protected): returns the buyer's order status for the return-page poll.
+- Server route `POST /api/public/opay/callback`: verifies the callback `sha512` HMAC signature against the raw body using the Private Key, looks up the order by reference, confirms status via the OPay Payment Status Query API (defense-in-depth), then marks the order paid and grants the entitlement using the admin client. Always returns `200` on receipt per OPay's retry rules.
+
+## 6. Frontend
+- Rewrite `src/routes/checkout.$slug.tsx`: require sign-in, show order summary, a primary "Pay with OPay" button that calls `createOpayCheckout` and redirects to `cashierUrl`. Remove the manual-transfer/demo "I've made the transfer" path.
+- New `src/routes/payment.return.tsx`: reads the reference, polls `getOrderStatus`, shows success (with "Open reader" CTA) / pending / failed states.
+- Update reader/library access checks to read entitlements from Cloud (replacing localStorage in `src/lib/entitlements.ts`); keep a thin compatibility layer so the admin view keeps working.
+- Update `/admin` to gate on the `admin` role and list real orders + entitlements, with a manual-grant action (source `manual`).
+
+## 7. Cleanup & memory
+- Remove localStorage-based entitlement/demo logic now superseded by Cloud.
+- Update project memory to record OPay as the payment provider (sandbox-first), the orders/entitlements model, and that access requires a real account.
+
+## What I'll need from you
+- After Cloud is on, paste the four OPay secrets into the secure form (Merchant ID, Public Key, Secret/Private Key, env).
+- In your OPay merchant dashboard, set the webhook URL to `https://munp.lovable.app/api/public/opay/callback` (and the dev URL for testing).
+- We'll test the full flow on sandbox, then I'll flip `OPAY_ENV` to `live` when you're ready.
 
 ## Technical notes
-- Tailwind v4 semantic tokens only; replace remaining hardcoded `zinc-*` in the reader with tokens.
-- Verify each page in mobile + desktop viewports; mobile responsiveness is a priority.
-- Keep currency toggle, reader functionality (highlights, notes, search, bookmarks, security overlay), and all routes intact.
+- Signature: sort payload keys alphabetically, `JSON.stringify`, HMAC-SHA512 with the Private Key (Node `crypto`, available in the Worker runtime). Callback verification uses the same algorithm over the raw request body with `timingSafeEqual`.
+- All OPay calls and secret reads happen only in server functions / server routes — never client-side.
+- Currency: charge NGN in kobo (price × 100); the existing USD path can stay display-only or be dropped since OPay is Naira-first.
