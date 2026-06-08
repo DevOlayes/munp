@@ -1,43 +1,35 @@
-# Light Educational Redesign — "Indigo Scholar"
+# Editorial Refresh + Light Reader
 
-A full-site visual overhaul inspired by the LearnWithHasan reference (bold editorial headings, illustrated cards, generous whitespace) but made our own: a light theme with an **indigo** accent, custom illustrations, and UX patterns drawn from research on Coursera/Udemy-style learning platforms.
+Implement the selected **High-contrast editorial** direction site-wide and bring the reader into the light "Indigo Scholar" system. Palette and fonts stay locked (bg `#fbfbfd`, ink `#0f0f1a`, indigo `#4f46e5`, soft wash `#e0e7ff`; Space Grotesk display, Plus Jakarta body). This is presentation-only — no backend, data, or routing changes.
 
-## Design direction
+## 1. Homepage (`src/routes/index.tsx`)
+Rework to match the chosen prototype:
+- **Hero**: eyebrow badge with pulsing dot, oversized two-line headline (`text-6xl`→`text-8xl`, tight tracking, indigo italic accent word), subcopy, and the two CTAs moved into a right-hand column (filled indigo "Browse the catalog" with the hard-shadow hover, outlined "My Library").
+- **Stats**: full-width 4-up row on a top hairline, big Space Grotesk numerals with uppercase tracked labels.
+- **Catalog**: section eyebrow + heading, 2-col card grid using the refined card (below).
+- Keep all existing sections (testimonials, inner-circle band, FAQ, footer) but restyle the **Inner Circle** band to the dark rounded callout with the faint rotated grid texture and indigo CTA.
 
-- **Palette (light):** background `#fbfbfd`, ink/headings `#0f0f1a`, primary accent indigo `#4f46e5`, soft indigo wash `#e0e7ff` for highlights, plus neutral grays for body text and hairlines.
-- **Typography:** keep a strong, distinctive display face for the big "Level Up"-style headings paired with a clean readable body font (refined from current Inter setup) — large, confident hero type with a colored second line, exactly the energy of the reference but in our indigo voice.
-- **Layout:** roomy hero with eyebrow badge → headline (two-line, accent on the second line) → subcopy → dual CTAs → trust stats. Below, an illustrated card grid for products.
-- **Illustrations:** generate a small set of unique flat illustrations (hero graphic + a few topic/cover illustrations) in an indigo-forward palette so cards look like the reference without copying it.
-- **Mobile-first:** every section verified responsive (the user's top priority) — single-column stacks, large tap targets, sticky mobile nav.
+## 2. Cards & covers (`src/components/book-card.tsx`, `src/components/book-cover.tsx`)
+- White card, hairline border, indigo border + heading color on hover, rounded-3xl.
+- Banner area keeps the generated illustration with floating category + level chips.
+- Body: title with star rating inline, description, uppercase tracked metadata row (chapters · hrs · quizzes), divider, then price + "View course" pill that fills indigo on hover.
 
-## Research-backed UX choices
+## 3. Editorial pass on remaining pages/sections
+Carry the same hairlines, oversized Space Grotesk headings, eyebrow labels, and indigo pill buttons to:
+- `book.$slug.tsx`, `library.tsx`, `checkout.$slug.tsx`, `login.tsx`, `recover.tsx`
+- `testimonial-wall.tsx`, `faq.tsx`, `site-header.tsx`, `site-footer.tsx`, `whatsapp-cta.tsx`, `live-ticker.tsx`
+- Tighten spacing/type scale so it reads as one editorial system rather than generic cards.
 
-From ed-platform UX best practices (clear scanning, low cognitive load, strong information scent, completion-oriented design):
-- Each product card shows scannable metadata chips (chapters, est. read time, level, quiz count) — leaning into the agreed **hybrid** framing (e-books with course-like structure).
-- Clear primary action per card ("Start reading" / "View") with consistent placement.
-- Visible progress/value signals and social proof (ratings, learners) near the top.
-- Predictable, familiar navigation; readable line lengths; high contrast for accessibility.
+## 4. Reader → light Indigo Scholar (`src/components/reader/PdfReader.tsx`, `src/routes/read.$bookId.tsx`)
+- Restyle all reader **chrome** (top bar, bottom toolbar, side sheets, modals, coachmarks, selection popover) from the current dark `zinc-*` styling to the light system: `bg-background`, `card`/`border` surfaces, `ink` text, indigo accents.
+- **Default reading mode → light**; keep `dark` and `sepia` as selectable page-background options in settings (page canvas background only).
+- Update `storage.ts` default `theme.mode` from `"dark"` to `"light"` (new readers default light; existing saved prefs preserved).
+- Update the loading / "not readable yet" / not-found states in `read.$bookId.tsx` from `bg-zinc-950` to the light system.
 
-## Scope (full site)
-
-1. **Design tokens** — rewrite `src/styles.css` to a light theme: new background/foreground/card/border tokens, indigo `--accent`, soft wash token, switch root off `.dark`, update `__root.tsx` `theme-color` and the `<html class="dark">` shell.
-2. **Header** (`site-header.tsx`) — light glass nav, indigo CTA, restyled mobile sheet and currency toggle.
-3. **Homepage** (`index.tsx`) — new hero, restyled stats, illustrated card grid, category filters in light styling.
-4. **Cards & covers** (`book-card.tsx`, `book-cover.tsx`) — light card surfaces, metadata chips, generated illustrations.
-5. **Supporting sections** — `testimonial-wall.tsx`, `whatsapp-cta.tsx`, `faq.tsx`, `live-ticker.tsx`, `site-footer.tsx` recolored for light theme.
-6. **Inner pages** — `book.$slug.tsx`, `checkout.$slug.tsx`, `library.tsx`, `login.tsx`, `recover.tsx`, `admin.tsx` restyled to the light system.
-7. **Reader** (`PdfReader.tsx`) — align its light/sepia/dark display options and chrome with the new accent without breaking current reader functionality.
-8. **Illustrations** — generate hero + topic art via the image tool, store under `src/assets`, wire into hero and covers.
+## 5. Memory update
+Update `mem://index.md` Core: reader is now **light by default** (dark/sepia kept as optional reading-page modes) and note the high-contrast editorial direction (oversized Space Grotesk, hairline dividers, indigo pill buttons, hard-shadow hover on primary CTA).
 
 ## Technical notes
-
-- Tailwind v4 tokens only (no `tailwind.config.js`); all colors as semantic tokens in `@theme inline` / `:root`, no hardcoded `bg-zinc-*` left in components — replace with semantic classes during the recolor.
-- Keep all existing functionality (currency, reader, routing, checkout flow) intact; this is presentation-only.
-- Verify each page in mobile and desktop viewports before finishing.
-
-## Out of scope
-
-- No backend, auth, or data-model changes.
-- No new product features beyond presenting existing hybrid metadata.
-
-Once you approve, I'll start with the tokens + header + homepage (so you see the new look fast), then roll it across the remaining pages and the reader.
+- Tailwind v4 semantic tokens only; replace remaining hardcoded `zinc-*` in the reader with tokens.
+- Verify each page in mobile + desktop viewports; mobile responsiveness is a priority.
+- Keep currency toggle, reader functionality (highlights, notes, search, bookmarks, security overlay), and all routes intact.
