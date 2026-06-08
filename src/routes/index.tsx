@@ -72,8 +72,7 @@ function HomePage() {
             <div className="flex flex-col gap-4 lg:col-span-4">
               <a
                 href="#vault"
-                className="w-full rounded-xl bg-accent px-8 py-5 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_hsl(var(--ink))]"
-                style={{ ["--ink" as string]: "var(--ink)" }}
+                className="w-full rounded-xl bg-accent px-8 py-5 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
               >
                 Browse the catalog
               </a>
