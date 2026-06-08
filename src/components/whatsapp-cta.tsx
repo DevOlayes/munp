@@ -1,14 +1,14 @@
 export function WhatsappCTA() {
   return (
-    <section className="border-t border-zinc-900 py-24">
+    <section className="border-t border-border py-20">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-start justify-between gap-10 rounded-3xl bg-zinc-900 p-8 outline outline-1 -outline-offset-1 outline-white/5 md:flex-row md:items-center md:p-12">
+        <div className="flex flex-col items-start justify-between gap-10 rounded-3xl bg-ink p-8 md:flex-row md:items-center md:p-12">
           <div className="max-w-[44ch]">
-            <p className="mb-3 text-xs font-mono uppercase tracking-widest text-accent">Private network</p>
-            <h2 className="mb-4 text-3xl font-semibold tracking-tight text-zinc-100 md:text-4xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent-soft">Private network</p>
+            <h2 className="mb-4 font-display text-3xl font-bold tracking-tight text-background md:text-4xl">
               Join the Inner Circle
             </h2>
-            <p className="mb-8 text-zinc-400 text-pretty">
+            <p className="mb-8 text-background/70 text-pretty">
               Real-time insights from 1,200+ operators building digital businesses across Nigeria and Africa.
               Drops, deals, and direct access to authors.
             </p>
@@ -17,12 +17,12 @@ export function WhatsappCTA() {
                 href="https://chat.whatsapp.com/your-community-link"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500"
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
               >
                 <span>Join WhatsApp</span>
                 <span aria-hidden>→</span>
               </a>
-              <span className="text-xs font-medium text-zinc-500">1,240 active members</span>
+              <span className="text-xs font-medium text-background/60">1,240 active members</span>
             </div>
           </div>
 
@@ -30,7 +30,7 @@ export function WhatsappCTA() {
             {["AO", "TI", "EM", "SK"].map((init, i) => (
               <div
                 key={init}
-                className="flex aspect-square items-center justify-center rounded-2xl bg-zinc-800 text-xs font-bold text-zinc-400 outline outline-1 -outline-offset-1 outline-white/5"
+                className="flex aspect-square items-center justify-center rounded-2xl bg-background/10 text-xs font-bold text-background/80"
                 style={{ minWidth: 64 }}
               >
                 {init}

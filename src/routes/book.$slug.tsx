@@ -19,9 +19,9 @@ export const Route = createFileRoute("/book/$slug")({
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
-        <h1 className="text-3xl font-semibold text-zinc-100">Book not found</h1>
-        <p className="mt-3 text-sm text-zinc-500">This title may have been moved or unpublished.</p>
-        <Link to="/" className="mt-8 inline-flex rounded-lg bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950">
+        <h1 className="font-display text-3xl font-bold text-ink">Book not found</h1>
+        <p className="mt-3 text-sm text-muted-foreground">This title may have been moved or unpublished.</p>
+        <Link to="/" className="mt-8 inline-flex rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">
           Back to storefront
         </Link>
       </div>
@@ -92,32 +92,32 @@ function BookPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <p className="mb-3 text-xs font-mono uppercase tracking-widest text-accent">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
               {book.category} · {book.pages} pages
             </p>
-            <h1 className="mb-4 text-4xl font-semibold tracking-tight text-balance text-zinc-100 md:text-5xl">
+            <h1 className="mb-4 font-display text-4xl font-bold tracking-tight text-balance text-ink md:text-5xl">
               {book.title}
             </h1>
-            <p className="mb-8 text-xl text-zinc-400 text-pretty">{book.hook}</p>
+            <p className="mb-8 text-xl text-muted-foreground text-pretty">{book.hook}</p>
 
             <div className="mb-8 flex items-center gap-3">
               <div className="flex gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className={`size-3 rounded-full ${i < Math.round(book.rating) ? "bg-accent" : "bg-zinc-800"}`} />
+                  <div key={i} className={`size-3 rounded-full ${i < Math.round(book.rating) ? "bg-accent" : "bg-border"}`} />
                 ))}
               </div>
-              <span className="text-sm text-zinc-500">
+              <span className="text-sm text-muted-foreground">
                 {book.rating.toFixed(1)} · {book.reviewCount.toLocaleString()} reviews · {book.sold.toLocaleString()} sold
               </span>
             </div>
 
-            <div className="mb-8 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-              <div className="mb-1 text-xs font-mono uppercase tracking-widest text-zinc-500">Lifetime access</div>
+            <div className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-sm">
+              <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Lifetime access</div>
               <div className="flex items-end gap-3">
-                <p className="text-4xl font-semibold text-zinc-100">{format(book.priceNgn, book.priceUsd)}</p>
-                <p className="pb-1.5 text-sm text-zinc-500">one-time</p>
+                <p className="font-display text-4xl font-bold text-ink">{format(book.priceNgn, book.priceUsd)}</p>
+                <p className="pb-1.5 text-sm text-muted-foreground">one-time</p>
               </div>
-              <ul className="mt-5 space-y-2 text-sm text-zinc-400">
+              <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
                 {["Read instantly in protected reader", "Lifetime updates included", "Unique Access ID emailed after purchase"].map((b) => (
                   <li key={b} className="flex items-start gap-2">
                     <span className="mt-1.5 inline-block size-1.5 rounded-full bg-accent" />
@@ -131,7 +131,7 @@ function BookPage() {
               <Link
                 to="/checkout/$slug"
                 params={{ slug: book.slug }}
-                className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground ring-1 ring-accent hover:bg-accent/90"
+                className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/25 hover:bg-accent/90"
               >
                 Get instant access
               </Link>
@@ -139,14 +139,14 @@ function BookPage() {
                 <Link
                   to="/read/$bookId"
                   params={{ bookId: book.slug }}
-                  className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                  className="rounded-full border border-accent/30 bg-accent-soft px-6 py-3 text-sm font-semibold text-accent hover:bg-accent/15"
                 >
                   Read demo →
                 </Link>
               )}
               <Link
                 to="/"
-                className="rounded-lg border border-zinc-800 px-6 py-3 text-sm font-semibold text-zinc-100 hover:bg-zinc-900"
+                className="rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold text-ink hover:bg-secondary"
               >
                 Back to library
               </Link>
@@ -156,22 +156,22 @@ function BookPage() {
       </section>
 
       {/* What's inside */}
-      <section className="border-t border-zinc-900 py-20">
+      <section className="border-t border-border py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 lg:grid-cols-2">
           <div>
-            <p className="mb-2 text-sm font-medium uppercase tracking-widest text-accent">What's inside</p>
-            <h2 className="mb-8 text-3xl font-semibold tracking-tight text-zinc-100 md:text-4xl">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">What's inside</p>
+            <h2 className="mb-8 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
               No fluff. Every chapter earns its place.
             </h2>
-            <p className="text-zinc-400 text-pretty">{book.description}</p>
+            <p className="text-muted-foreground text-pretty">{book.description}</p>
           </div>
           <ul className="space-y-4">
             {book.whatsInside.map((item, i) => (
-              <li key={item} className="flex gap-4 rounded-xl border border-zinc-900 bg-zinc-900/30 p-5">
-                <span className="shrink-0 font-mono text-xs text-accent">
+              <li key={item} className="flex gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+                <span className="shrink-0 font-mono text-xs font-bold text-accent">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-sm text-zinc-200">{item}</span>
+                <span className="text-sm text-foreground">{item}</span>
               </li>
             ))}
           </ul>
@@ -179,15 +179,15 @@ function BookPage() {
       </section>
 
       {/* For you if */}
-      <section className="border-t border-zinc-900 bg-zinc-900/20 py-20">
+      <section className="border-t border-border bg-secondary/40 py-20">
         <div className="mx-auto max-w-3xl px-6">
-          <p className="mb-2 text-sm font-medium uppercase tracking-widest text-accent">This book is for you if</p>
-          <h2 className="mb-10 text-3xl font-semibold tracking-tight text-zinc-100">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">This book is for you if</p>
+          <h2 className="mb-10 font-display text-3xl font-bold tracking-tight text-ink">
             Honest fit check.
           </h2>
           <ul className="space-y-4">
             {book.forYouIf.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-lg text-zinc-200">
+              <li key={item} className="flex items-start gap-3 text-lg text-foreground">
                 <span className="mt-2 inline-block size-2 rounded-full bg-accent" />
                 {item}
               </li>
@@ -198,29 +198,29 @@ function BookPage() {
 
       {/* Testimonials */}
       {book.testimonials.length > 0 && (
-        <section className="border-t border-zinc-900 py-20">
+        <section className="border-t border-border py-20">
           <div className="mx-auto max-w-7xl px-6">
-            <p className="mb-2 text-sm font-medium uppercase tracking-widest text-accent">Reader signal</p>
-            <h2 className="mb-12 text-3xl font-semibold tracking-tight text-zinc-100 md:text-4xl">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">Reader signal</p>
+            <h2 className="mb-12 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
               What readers say.
             </h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {book.testimonials.map((t) => (
                 <figure
                   key={t.name}
-                  className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
+                  className="rounded-2xl border border-border bg-card p-6 shadow-sm"
                 >
-                  <blockquote className="text-zinc-200 text-pretty">"{t.quote}"</blockquote>
+                  <blockquote className="text-foreground text-pretty">"{t.quote}"</blockquote>
                   <figcaption className="mt-6 flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-zinc-800 text-xs font-bold text-zinc-400">
+                    <div className="flex size-10 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
                       {t.name.split(" ").map((s) => s[0]).join("")}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-zinc-100">{t.name}</p>
-                      <p className="text-xs text-zinc-500">{t.role}</p>
+                      <p className="text-sm font-semibold text-ink">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.role}</p>
                     </div>
                     {t.verified && (
-                      <span className="ml-auto rounded bg-accent/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-accent">
+                      <span className="ml-auto rounded-full bg-accent-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent">
                         Verified
                       </span>
                     )}
@@ -233,16 +233,16 @@ function BookPage() {
       )}
 
       {/* Final CTA strip */}
-      <section className="border-t border-zinc-900 py-16">
+      <section className="border-t border-border py-16">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center">
           <div>
-            <p className="text-2xl font-semibold text-zinc-100">Ready to read?</p>
-            <p className="text-zinc-500">{format(book.priceNgn, book.priceUsd)} · lifetime access</p>
+            <p className="font-display text-2xl font-bold text-ink">Ready to read?</p>
+            <p className="text-muted-foreground">{format(book.priceNgn, book.priceUsd)} · lifetime access</p>
           </div>
           <Link
             to="/checkout/$slug"
             params={{ slug: book.slug }}
-            className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground ring-1 ring-accent hover:bg-accent/90"
+            className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/25 hover:bg-accent/90"
           >
             Get instant access
           </Link>

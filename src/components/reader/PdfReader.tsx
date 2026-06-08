@@ -505,9 +505,9 @@ export function PdfReader({
         onTouchEnd={onTouchEnd}
       >
         {showResume && state.lastPage > 1 && state.lastPage !== page && (
-          <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-emerald-500/30 bg-zinc-950/95 px-3 py-1.5 text-xs text-zinc-200 shadow-xl">
+          <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-indigo-500/30 bg-zinc-950/95 px-3 py-1.5 text-xs text-zinc-200 shadow-xl">
             Resume page {state.lastPage}?{" "}
-            <button onClick={() => { setPage(state.lastPage); setShowResume(false); }} className="ml-1 font-semibold text-emerald-300">
+            <button onClick={() => { setPage(state.lastPage); setShowResume(false); }} className="ml-1 font-semibold text-indigo-300">
               Jump
             </button>
             <button onClick={() => setShowResume(false)} className="ml-2 text-zinc-500" aria-label="Dismiss">
@@ -631,7 +631,7 @@ export function PdfReader({
               </button>
               <div className="relative h-1.5 flex-1 rounded-full bg-zinc-900">
                 <div
-                  className="h-full rounded-full bg-emerald-500/60 transition-all"
+                  className="h-full rounded-full bg-indigo-500/60 transition-all"
                   style={{ width: `${numPages ? (page / numPages) * 100 : 0}%` }}
                 />
                 {manifest?.chapters.map((c) => (
@@ -663,7 +663,7 @@ export function PdfReader({
               <ToolButton icon={<Library className="size-5" />} label="Contents" onClick={() => setSheet("toc")} />
               <ToolButton icon={<Search className="size-5" />} label="Search" onClick={() => setSheet("search")} />
               <ToolButton
-                icon={isBookmarked ? <BookmarkCheck className="size-5 text-emerald-400" /> : <Bookmark className="size-5" />}
+                icon={isBookmarked ? <BookmarkCheck className="size-5 text-indigo-400" /> : <Bookmark className="size-5" />}
                 label={isBookmarked ? "Saved" : "Bookmark"}
                 onClick={onToggleBookmark}
                 active={isBookmarked}
@@ -678,7 +678,7 @@ export function PdfReader({
               <ToolButton icon={<Type className="size-5" />} label="Display" onClick={() => setSheet("settings")} />
             </div>
             {highlightMode && (
-              <p className="border-t border-zinc-900 px-3 py-1.5 text-center text-[11px] text-emerald-300/80">
+              <p className="border-t border-zinc-900 px-3 py-1.5 text-center text-[11px] text-indigo-300/80">
                 Highlight mode: select text on the page to mark or add a note.
               </p>
             )}
@@ -693,7 +693,7 @@ export function PdfReader({
             <button
               key={f.id}
               onClick={() => setTocFilter(f.id)}
-              className={`rounded-md px-2.5 py-1.5 text-xs ${tocFilter === f.id ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-400"}`}
+              className={`rounded-md px-2.5 py-1.5 text-xs ${tocFilter === f.id ? "bg-indigo-500/20 text-indigo-300" : "bg-zinc-900 text-zinc-400"}`}
             >
               {f.label}
             </button>
@@ -757,7 +757,7 @@ export function PdfReader({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Type to search…"
-            className="h-11 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+            className="h-11 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
           />
           {searching && <span className="self-center text-xs text-zinc-500">searching…</span>}
         </div>
@@ -768,7 +768,7 @@ export function PdfReader({
                 onClick={() => { setPage(h.page, "search"); closeSheet(); }}
                 className="w-full rounded-md border border-zinc-800 p-2 text-left text-xs text-zinc-300 hover:bg-zinc-900"
               >
-                <span className="font-mono text-emerald-300">Page {h.page}</span> — {h.snippet}
+                <span className="font-mono text-indigo-300">Page {h.page}</span> — {h.snippet}
               </button>
             </li>
           ))}
@@ -795,9 +795,9 @@ export function PdfReader({
             min={1}
             max={numPages || undefined}
             defaultValue={page}
-            className="h-11 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+            className="h-11 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
           />
-          <button type="submit" className="h-11 rounded-md bg-emerald-500 px-4 text-sm font-semibold text-zinc-950">
+          <button type="submit" className="h-11 rounded-md bg-indigo-500 px-4 text-sm font-semibold text-zinc-950">
             Go
           </button>
         </form>
@@ -811,7 +811,7 @@ export function PdfReader({
             <button
               key={m}
               onClick={() => setState({ ...state, theme: { ...state.theme, mode: m } })}
-              className={`rounded-md border px-2 py-3 text-xs capitalize ${state.theme.mode === m ? "border-emerald-500 text-emerald-300" : "border-zinc-800 text-zinc-300"}`}
+              className={`rounded-md border px-2 py-3 text-xs capitalize ${state.theme.mode === m ? "border-indigo-500 text-indigo-300" : "border-zinc-800 text-zinc-300"}`}
             >
               {m}
             </button>
@@ -836,7 +836,7 @@ export function PdfReader({
               step={0.05}
               value={state.theme.fontScale}
               onChange={(e) => setState({ ...state, theme: { ...state.theme, fontScale: Number(e.target.value) } })}
-              className="flex-1 accent-emerald-500"
+              className="flex-1 accent-indigo-500"
             />
             <button
               onClick={() => setState({ ...state, theme: { ...state.theme, fontScale: Math.min(1.4, state.theme.fontScale + 0.05) } })}
@@ -858,7 +858,7 @@ export function PdfReader({
             step={0.05}
             value={state.theme.brightness}
             onChange={(e) => setState({ ...state, theme: { ...state.theme, brightness: Number(e.target.value) } })}
-            className="w-full accent-emerald-500"
+            className="w-full accent-indigo-500"
           />
         </div>
         <div className="mb-4">
@@ -868,7 +868,7 @@ export function PdfReader({
               <button
                 key={t}
                 onClick={() => setState({ ...state, theme: { ...state.theme, pageTurn: t } })}
-                className={`rounded-md border px-2 py-2 text-xs capitalize ${state.theme.pageTurn === t ? "border-emerald-500 text-emerald-300" : "border-zinc-800 text-zinc-300"}`}
+                className={`rounded-md border px-2 py-2 text-xs capitalize ${state.theme.pageTurn === t ? "border-indigo-500 text-indigo-300" : "border-zinc-800 text-zinc-300"}`}
               >
                 {t}
               </button>
@@ -881,7 +881,7 @@ export function PdfReader({
             type="checkbox"
             checked={state.analyticsEnabled}
             onChange={(e) => setState({ ...state, analyticsEnabled: e.target.checked })}
-            className="size-5 accent-emerald-500"
+            className="size-5 accent-indigo-500"
           />
         </label>
         <button
@@ -926,7 +926,7 @@ function ToolButton({
   return (
     <button
       onClick={onClick}
-      className={`flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-colors ${active ? "bg-emerald-500/10 text-emerald-300" : "text-zinc-300 hover:bg-zinc-900"}`}
+      className={`flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-colors ${active ? "bg-indigo-500/10 text-indigo-300" : "text-zinc-300 hover:bg-zinc-900"}`}
     >
       {icon}
       <span className="text-[10px] font-medium leading-none">{label}</span>
@@ -945,7 +945,7 @@ function LoadingSkeleton({ width, progress }: { width: number; progress: number 
         <div className="absolute inset-x-6 top-1/2 -translate-y-1/2">
           <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all"
+              className="h-full rounded-full bg-indigo-500 transition-all"
               style={{ width: `${Math.max(5, Math.round(progress * 100))}%` }}
             />
           </div>
@@ -1023,7 +1023,7 @@ function NotesPanel({
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-md px-3 py-1.5 text-xs capitalize ${tab === t ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-400"}`}
+            className={`rounded-md px-3 py-1.5 text-xs capitalize ${tab === t ? "bg-indigo-500/20 text-indigo-300" : "bg-zinc-900 text-zinc-400"}`}
           >
             {t}
           </button>
@@ -1034,7 +1034,7 @@ function NotesPanel({
         <>
           <button
             onClick={onAddPageNote}
-            className="mb-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs font-semibold text-emerald-300"
+            className="mb-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-xs font-semibold text-indigo-300"
           >
             <StickyNote className="size-4" />
             Add note on page {currentPage}
@@ -1049,7 +1049,7 @@ function NotesPanel({
               <li key={n.id} className="rounded-md border border-zinc-900 p-2">
                 <div className="flex items-start gap-2">
                   <button onClick={() => onJump(n.page)} className="flex-1 text-left">
-                    <p className="font-mono text-[10px] text-emerald-300">Page {n.page}</p>
+                    <p className="font-mono text-[10px] text-indigo-300">Page {n.page}</p>
                     <p className="whitespace-pre-wrap text-xs text-zinc-200">{n.body}</p>
                   </button>
                   <button onClick={() => onDeleteNote(n.id)} className="text-[10px] text-zinc-500 hover:text-red-400">
@@ -1096,7 +1096,7 @@ function NotesPanel({
           {state.bookmarks.slice().sort((a, b) => a.page - b.page).map((b) => (
             <li key={b.id} className="flex items-start gap-2 rounded-md border border-zinc-900 p-2">
               <button onClick={() => onJump(b.page)} className="flex-1 text-left">
-                <p className="font-mono text-[10px] text-emerald-300">Page {b.page}</p>
+                <p className="font-mono text-[10px] text-indigo-300">Page {b.page}</p>
                 <p className="text-xs text-zinc-300">{b.label ?? "Bookmark"}</p>
               </button>
               <button onClick={() => onRemoveBookmark(b.id)} className="text-[10px] text-zinc-500 hover:text-red-400">
@@ -1138,7 +1138,7 @@ function NoteModalView({
           onChange={(e) => setValue(e.target.value)}
           placeholder="Your note…"
           rows={5}
-          className="w-full resize-none rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+          className="w-full resize-none rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
         />
         <div className="mt-3 flex justify-end gap-2">
           <button
@@ -1150,7 +1150,7 @@ function NoteModalView({
           <button
             onClick={() => onSave(value)}
             disabled={!value.trim()}
-            className="h-10 rounded-md bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
+            className="h-10 rounded-md bg-indigo-500 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40"
           >
             Save note
           </button>
@@ -1171,14 +1171,14 @@ function Coachmarks({ onDone }: { onDone: () => void }) {
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-4 sm:items-center">
       <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-950 p-5 text-center shadow-2xl">
-        <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">Tip {i + 1} / {steps.length}</p>
+        <p className="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Tip {i + 1} / {steps.length}</p>
         <h3 className="mt-1 text-base font-semibold text-zinc-100">{step.title}</h3>
         <p className="mt-2 text-sm text-zinc-400">{step.body}</p>
         <div className="mt-4 flex justify-between gap-2">
           <button onClick={onDone} className="text-xs text-zinc-500 hover:text-zinc-200">Skip</button>
           <button
             onClick={() => (i + 1 < steps.length ? setI(i + 1) : onDone())}
-            className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950"
+            className="rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-zinc-950"
           >
             {i + 1 < steps.length ? "Next" : "Got it"}
           </button>
@@ -1190,7 +1190,7 @@ function Coachmarks({ onDone }: { onDone: () => void }) {
 
 function TypeBadge({ type }: { type: TocItemType }) {
   const map = {
-    quiz: { label: "?", cls: "bg-emerald-500/20 text-emerald-300" },
+    quiz: { label: "?", cls: "bg-indigo-500/20 text-indigo-300" },
     activity: { label: "✓", cls: "bg-sky-500/20 text-sky-300" },
     challenge: { label: "⚡", cls: "bg-amber-500/20 text-amber-300" },
     resource: { label: "→", cls: "bg-zinc-700 text-zinc-300" },
