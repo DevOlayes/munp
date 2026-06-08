@@ -45,7 +45,7 @@ function AdminPage() {
           }}
           className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
         >
-          <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">Admin</p>
+          <p className="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Admin</p>
           <h1 className="mt-2 text-2xl font-semibold text-zinc-100">Sign in</h1>
           <p className="mt-1 text-xs text-zinc-500">Demo passphrase. Replace with real auth when Cloud is enabled.</p>
           <input
@@ -54,10 +54,10 @@ function AdminPage() {
             value={pass}
             onChange={(e) => setPass(e.target.value)}
             placeholder="Passphrase"
-            className="mt-5 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+            className="mt-5 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
           />
           {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
-          <button className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-emerald-500 text-sm font-semibold text-zinc-950">
+          <button className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950">
             Enter
           </button>
           <Link to="/" className="mt-4 block text-center text-xs text-zinc-500 hover:text-zinc-300">
@@ -82,7 +82,7 @@ function AdminPage() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-3">
             <Link to="/" className="text-sm font-semibold tracking-tight">FORTUNA</Link>
-            <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
               Admin
             </span>
           </div>
@@ -103,7 +103,7 @@ function AdminPage() {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  tab === t.id ? "bg-emerald-500/15 text-emerald-300" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
+                  tab === t.id ? "bg-indigo-500/15 text-indigo-300" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
                 }`}
               >
                 {t.label}
@@ -155,7 +155,7 @@ function BooksTab() {
                   <p className="mt-0.5 truncate text-xs text-zinc-500">{b.subtitle}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono text-xs text-emerald-300">₦{b.priceNgn.toLocaleString()}</p>
+                  <p className="font-mono text-xs text-indigo-300">₦{b.priceNgn.toLocaleString()}</p>
                   <p className="font-mono text-[10px] text-zinc-500">${b.priceUsd}</p>
                 </div>
               </div>
@@ -164,7 +164,7 @@ function BooksTab() {
                   <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">Demo PDF</span>
                 )}
                 {u && (
-                  <span className="rounded bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="rounded bg-indigo-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
                     Uploaded · {u.pageCount}p
                   </span>
                 )}
@@ -188,7 +188,7 @@ function BooksTab() {
                     }
                     alert(`Access ID copied: ${ent.accessId}`);
                   }}
-                  className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
+                  className="rounded-md border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-300 hover:bg-indigo-500/20"
                 >
                   Grant access
                 </button>
@@ -256,7 +256,7 @@ function UploadsTab() {
         <select
           value={bookSlug}
           onChange={(e) => setBookSlug(e.target.value)}
-          className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
         >
           {BOOKS.map((b) => (
             <option key={b.slug} value={b.slug}>{b.title}</option>
@@ -287,7 +287,7 @@ function UploadsTab() {
           <button
             onClick={() => fileRef.current?.click()}
             disabled={parsing}
-            className="mt-3 flex h-11 items-center justify-center rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+            className="mt-3 flex h-11 items-center justify-center rounded-lg bg-indigo-500 px-5 text-sm font-semibold text-zinc-950 disabled:opacity-60"
           >
             {parsing ? "Working…" : "Choose PDF"}
           </button>
@@ -324,10 +324,10 @@ function ManifestPreview({ slug, manifest, meta, source }: { slug: string; manif
   };
 
   return (
-    <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5">
+    <div className="mt-6 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">Parsed · source: {source}</p>
+          <p className="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Parsed · source: {source}</p>
           <h3 className="mt-1 text-base font-semibold text-zinc-100">{meta.filename}</h3>
           <p className="mt-1 text-xs text-zinc-500">
             {meta.pageCount} pages · {total} TOC entries · quizzes {counts.quiz ?? 0} · activities {counts.activity ?? 0} ·
@@ -342,7 +342,7 @@ function ManifestPreview({ slug, manifest, meta, source }: { slug: string; manif
           >
             Open reader
           </Link>
-          <button onClick={save} className="rounded-md bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950">
+          <button onClick={save} className="rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-zinc-950">
             {saved ? "Saved ✓" : "Save manifest"}
           </button>
         </div>
@@ -355,7 +355,7 @@ function ManifestPreview({ slug, manifest, meta, source }: { slug: string; manif
               <input
                 value={ch.title}
                 onChange={(e) => updateChapter(ci, { title: e.target.value })}
-                className="flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-sm text-zinc-100 hover:border-zinc-800 focus:border-emerald-500 focus:outline-none"
+                className="flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-sm text-zinc-100 hover:border-zinc-800 focus:border-indigo-500 focus:outline-none"
               />
               <span className="font-mono text-[10px] text-zinc-500">p.{ch.page}</span>
               <button onClick={() => removeChapter(ci)} className="text-[10px] text-red-400 hover:underline">remove</button>
@@ -377,7 +377,7 @@ function ManifestPreview({ slug, manifest, meta, source }: { slug: string; manif
                     <input
                       value={it.title}
                       onChange={(e) => updateItem(ci, ii, { title: e.target.value })}
-                      className="flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-zinc-200 hover:border-zinc-800 focus:border-emerald-500 focus:outline-none"
+                      className="flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-zinc-200 hover:border-zinc-800 focus:border-indigo-500 focus:outline-none"
                     />
                     <span className="font-mono text-[10px] text-zinc-500">p.{it.page}</span>
                     <button onClick={() => removeItem(ci, ii)} className="text-[10px] text-red-400 hover:underline">×</button>
@@ -456,7 +456,7 @@ function AccessTab() {
               setEmail("");
               refresh();
             }}
-            className="flex h-11 items-center justify-center rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950"
+            className="flex h-11 items-center justify-center rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
           >
             Grant access
           </button>
@@ -485,7 +485,7 @@ function AccessTab() {
                 <tr key={e.accessId} className="border-t border-zinc-900">
                   <td className="px-3 py-2 text-zinc-200">{book?.title ?? e.bookSlug}</td>
                   <td className="px-3 py-2 text-zinc-400">{e.email ?? "—"}</td>
-                  <td className="px-3 py-2 font-mono text-emerald-300">{e.accessId}</td>
+                  <td className="px-3 py-2 font-mono text-indigo-300">{e.accessId}</td>
                   <td className="px-3 py-2 text-zinc-400">{e.source}</td>
                   <td className="px-3 py-2 text-zinc-500">{new Date(e.grantedAt).toLocaleString()}</td>
                   <td className="px-3 py-2 text-right">
@@ -608,7 +608,7 @@ function SettingsTab() {
               setSaved(true);
               setTimeout(() => setSaved(false), 1500);
             }}
-            className="rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950"
+            className="rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
           >
             {saved ? "Saved ✓" : "Save"}
           </button>
