@@ -18,10 +18,10 @@ export function Faq({ items, title = "Common questions" }: { items: FaqItem[]; t
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                  className="flex w-full items-center justify-between gap-4 py-7 text-left"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-base font-semibold text-ink">{item.q}</span>
+                  <span className="text-lg font-bold text-ink">{item.q}</span>
                   <span
                     className={`text-xl text-accent transition-transform ${isOpen ? "rotate-45" : ""}`}
                     aria-hidden
