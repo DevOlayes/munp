@@ -19,9 +19,9 @@ export const Route = createFileRoute("/book/$slug")({
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
-        <h1 className="text-3xl font-semibold text-zinc-100">Book not found</h1>
-        <p className="mt-3 text-sm text-zinc-500">This title may have been moved or unpublished.</p>
-        <Link to="/" className="mt-8 inline-flex rounded-lg bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950">
+        <h1 className="font-display text-3xl font-bold text-ink">Book not found</h1>
+        <p className="mt-3 text-sm text-muted-foreground">This title may have been moved or unpublished.</p>
+        <Link to="/" className="mt-8 inline-flex rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">
           Back to storefront
         </Link>
       </div>
