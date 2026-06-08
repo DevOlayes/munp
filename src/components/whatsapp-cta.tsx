@@ -1,42 +1,37 @@
 export function WhatsappCTA() {
   return (
-    <section className="border-t border-border py-20">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-start justify-between gap-10 rounded-3xl bg-ink p-8 md:flex-row md:items-center md:p-12">
-          <div className="max-w-[44ch]">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent-soft">Private network</p>
-            <h2 className="mb-4 font-display text-3xl font-bold tracking-tight text-background md:text-4xl">
-              Join the Inner Circle
-            </h2>
-            <p className="mb-8 text-background/70 text-pretty">
-              Real-time insights from 1,200+ operators building digital businesses across Nigeria and Africa.
-              Drops, deals, and direct access to authors.
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="https://chat.whatsapp.com/your-community-link"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
-              >
-                <span>Join WhatsApp</span>
-                <span aria-hidden>→</span>
-              </a>
-              <span className="text-xs font-medium text-background/60">1,240 active members</span>
+    <section className="px-6 py-12">
+      <div className="mx-auto max-w-7xl">
+        <div className="relative flex flex-col items-center overflow-hidden rounded-[2.5rem] bg-ink p-12 text-center md:p-20">
+          {/* faint rotated grid texture */}
+          <div className="pointer-events-none absolute inset-0 opacity-10" aria-hidden>
+            <div className="grid h-full w-full rotate-12 scale-150 grid-cols-12 gap-2">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div key={i} className={i < 11 ? "border-r border-background" : ""} />
+              ))}
             </div>
           </div>
 
-          <div className="grid w-full grid-cols-4 gap-3 md:w-auto md:grid-cols-2">
-            {["AO", "TI", "EM", "SK"].map((init, i) => (
-              <div
-                key={init}
-                className="flex aspect-square items-center justify-center rounded-2xl bg-background/10 text-xs font-bold text-background/80"
-                style={{ minWidth: 64 }}
-              >
-                {init}
-                <span className="sr-only">Member {i + 1}</span>
-              </div>
-            ))}
+          <span className="relative z-10 mb-6 text-sm font-bold uppercase tracking-widest text-accent">
+            Private network
+          </span>
+          <h2 className="relative z-10 mb-8 font-display text-4xl font-bold tracking-tight text-background md:text-6xl">
+            Join the Inner Circle
+          </h2>
+          <p className="relative z-10 mb-12 max-w-2xl text-lg leading-relaxed text-background/60 md:text-xl text-pretty">
+            Real-time insights from 1,200+ operators building digital businesses across Nigeria and Africa.
+            Drops, deals, and direct access to authors.
+          </p>
+          <div className="relative z-10 flex flex-col items-center gap-6 md:flex-row">
+            <a
+              href="https://chat.whatsapp.com/your-community-link"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-2xl bg-accent px-10 py-5 text-lg font-bold text-accent-foreground shadow-2xl shadow-accent/20 transition-transform hover:scale-105"
+            >
+              Join WhatsApp Group
+            </a>
+            <span className="text-sm font-semibold text-background/40">1,240 active members</span>
           </div>
         </div>
       </div>
