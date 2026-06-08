@@ -41,8 +41,8 @@ function LibraryPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <div className="mx-auto max-w-5xl px-6 py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-100">Your library</h1>
-        <p className="mt-2 text-zinc-500">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Your library</h1>
+        <p className="mt-2 text-muted-foreground">
           Demo titles open here. Real purchases land in the same spot — gated by your Access ID.
         </p>
 
@@ -55,27 +55,27 @@ function LibraryPage() {
                   key={b.slug}
                   to="/read/$bookId"
                   params={{ bookId: b.slug }}
-                  className="group block rounded-2xl border border-zinc-900 bg-zinc-900/30 p-4 transition hover:border-emerald-500/40"
+                  className="group block rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg"
                 >
                   <BookCover book={b} className="max-w-[180px]" />
                   <div className="mt-4">
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-accent">
                       {b.reader?.isDemo ? "Demo edition" : "Owned"}
                     </p>
-                    <h2 className="mt-1 text-base font-semibold text-zinc-100 group-hover:text-emerald-300">
+                    <h2 className="mt-1 font-display text-base font-bold text-ink group-hover:text-accent">
                       {b.title}
                     </h2>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                       <div>
-                        <p className="text-zinc-200">{s ? fmtMs(s.totalMs) : "—"}</p>
+                        <p className="text-ink">{s ? fmtMs(s.totalMs) : "—"}</p>
                         <p>read</p>
                       </div>
                       <div>
-                        <p className="text-zinc-200">{s?.uniquePagesViewed ?? 0}</p>
+                        <p className="text-ink">{s?.uniquePagesViewed ?? 0}</p>
                         <p>pages</p>
                       </div>
                       <div>
-                        <p className="text-zinc-200">{s?.highlights ?? 0}</p>
+                        <p className="text-ink">{s?.highlights ?? 0}</p>
                         <p>marks</p>
                       </div>
                     </div>
@@ -85,26 +85,26 @@ function LibraryPage() {
             })}
           </div>
         ) : (
-          <div className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-8 text-center">
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">Empty</p>
-            <h2 className="mt-3 text-xl font-semibold text-zinc-100">No readable titles yet</h2>
-            <p className="mt-3 text-sm text-zinc-400">
+          <div className="mt-10 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Empty</p>
+            <h2 className="mt-3 font-display text-xl font-bold text-ink">No readable titles yet</h2>
+            <p className="mt-3 text-sm text-muted-foreground">
               Once you purchase a book it appears here with your reading progress.
             </p>
           </div>
         )}
 
-        <div className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6 text-sm text-zinc-400">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">Sign in (coming with payments)</p>
+        <div className="mt-10 rounded-2xl border border-border bg-secondary/50 p-6 text-sm text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Sign in (coming with payments)</p>
           <p className="mt-2">
             Today the demo opens without sign-in so you can test the reader. When payments go live, you'll
             sign in with email + Access ID to see your purchases here.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/login" className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-900">
+            <Link to="/login" className="rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-ink hover:bg-secondary">
               Sign in
             </Link>
-            <Link to="/recover" className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-900">
+            <Link to="/recover" className="rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-ink hover:bg-secondary">
               Recover Access ID
             </Link>
           </div>
