@@ -38,10 +38,10 @@ export const Route = createFileRoute("/read/$bookId")({
   }),
   component: ReaderPage,
   notFoundComponent: () => (
-    <div className="grid min-h-screen place-items-center bg-zinc-950 text-center">
+    <div className="grid min-h-screen place-items-center bg-background text-center">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-100">Book not found</h1>
-        <Link to="/" className="mt-6 inline-flex rounded-lg bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950">
+        <h1 className="text-2xl font-semibold text-ink">Book not found</h1>
+        <Link to="/" className="mt-6 inline-flex rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">
           Back home
         </Link>
       </div>
@@ -75,24 +75,24 @@ function ReaderPage() {
   }, [book.slug, book.reader]);
 
   if (resolved === "loading") {
-    return <div className="grid min-h-screen place-items-center bg-zinc-950 text-sm text-zinc-500">Opening reader…</div>;
+    return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Opening reader…</div>;
   }
 
   if (!resolved.source) {
     return (
-      <div className="grid min-h-screen place-items-center bg-zinc-950 px-6 text-center">
+      <div className="grid min-h-screen place-items-center bg-background px-6 text-center">
         <div className="max-w-md">
-          <p className="text-xs font-mono uppercase tracking-widest text-indigo-400">Reader</p>
-          <h1 className="mt-3 text-2xl font-semibold text-zinc-100">This title isn't readable yet</h1>
-          <p className="mt-3 text-sm text-zinc-500">
+          <p className="text-xs font-mono uppercase tracking-widest text-accent">Reader</p>
+          <h1 className="mt-3 text-2xl font-semibold text-ink">This title isn't readable yet</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
             No PDF has been uploaded for <em>{book.title}</em>. Upload one from the admin dashboard and it will
             appear here immediately — chapters and quizzes detected automatically.
           </p>
           <div className="mt-6 flex justify-center gap-3">
-            <Link to="/book/$slug" params={{ slug: book.slug }} className="rounded-lg border border-zinc-800 px-5 py-2.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-900">
+            <Link to="/book/$slug" params={{ slug: book.slug }} className="rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-ink hover:bg-secondary">
               Back to book
             </Link>
-            <Link to="/admin" className="rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-zinc-950">
+            <Link to="/admin" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">
               Open admin
             </Link>
           </div>
@@ -102,7 +102,7 @@ function ReaderPage() {
   }
 
   return (
-    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-zinc-950 text-sm text-zinc-500">Opening reader…</div>}>
+    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Opening reader…</div>}>
       <PdfReader
         book={book}
         pdfSource={resolved.source}

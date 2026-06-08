@@ -53,7 +53,7 @@ const DEFAULT: Omit<ReaderState, "bookId"> = {
   bookmarks: [],
   highlights: [],
   notes: [],
-  theme: { mode: "dark", fontScale: 1, brightness: 1, pageTurn: "slide" },
+  theme: { mode: "light", fontScale: 1, brightness: 1, pageTurn: "slide" },
   analyticsEnabled: true,
   coachmarksSeen: false,
   updatedAt: 0,
@@ -75,7 +75,7 @@ export async function loadState(userId: string, bookId: string): Promise<ReaderS
     highlights: v.highlights ?? [],
     notes: v.notes ?? [],
     theme: {
-      mode: v.theme?.mode ?? "dark",
+      mode: v.theme?.mode ?? "light",
       fontScale: v.theme?.fontScale ?? 1,
       brightness: v.theme?.brightness ?? 1,
       pageTurn: v.theme?.pageTurn ?? "slide",
