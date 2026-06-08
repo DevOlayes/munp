@@ -56,46 +56,34 @@ export function BookCard({ book }: { book: Book }) {
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-lg font-bold leading-snug text-ink group-hover:text-accent">
-          {book.title}
-        </h3>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-xl font-bold leading-snug text-ink group-hover:text-accent">
+            {book.title}
+          </h3>
+          <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-accent">
+            <StarIcon filled />
+            <span className="text-sm font-bold text-ink">{book.rating.toFixed(1)}</span>
+          </span>
+        </div>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground text-pretty">
           {book.subtitle}
         </p>
 
-        {/* Metadata chips */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <BookIcon /> {meta.chapters} chapters
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <ClockIcon /> {meta.readTime}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <QuizIcon /> {meta.quizzes} quizzes
-          </span>
-        </div>
-
-        {/* Rating */}
-        <div className="mt-3 flex items-center gap-1.5">
-          <div className="flex gap-0.5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <StarIcon key={i} filled={i < Math.round(book.rating)} />
-            ))}
-          </div>
-          <span className="text-xs font-medium text-muted-foreground">
-            {book.rating.toFixed(1)} ({book.reviewCount.toLocaleString()})
-          </span>
+        {/* Metadata row */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <span>{meta.chapters} chapters</span>
+          <span>{meta.readTime}</span>
+          <span>{meta.quizzes} quizzes</span>
         </div>
 
         {/* Footer */}
-        <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-          <span className="font-display text-xl font-bold text-ink">
+        <div className="mt-6 flex items-center justify-between border-t border-ink/5 pt-6">
+          <span className="font-display text-2xl font-bold tracking-tight text-ink">
             {format(book.priceNgn, book.priceUsd)}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
-            View course →
+          <span className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-6 py-3 text-sm font-bold text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+            View course
           </span>
         </div>
       </div>
