@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Fortuna design system — dark zinc surface, emerald monetary accent.
- * High-contrast monetary direction selected by the user.
+ * Indigo Scholar design system — light editorial surface, indigo accent.
+ * Bold display headings, generous whitespace, course-style cards.
  */
 
 @theme inline {
@@ -32,6 +32,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-softer: var(--accent-softer);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -40,50 +42,55 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
 
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.9rem;
 
-  /* Surface stack — deepest to lightest */
-  --background: oklch(0.145 0.005 285);   /* zinc-950 */
-  --surface: oklch(0.205 0.006 285);      /* zinc-900 */
-  --surface-2: oklch(0.265 0.006 285);    /* zinc-800 */
-  --hairline: oklch(0.265 0.006 285 / 0.5);
+  /* Light surface stack — lightest to soft */
+  --background: oklch(0.99 0.003 280);    /* near-white #fbfbfd */
+  --surface: oklch(1 0 0);                /* pure white cards */
+  --surface-2: oklch(0.965 0.006 280);    /* subtle gray panel */
+  --hairline: oklch(0.92 0.006 280);
 
-  --foreground: oklch(0.985 0 0);
-  --muted: oklch(0.205 0.006 285);
-  --muted-foreground: oklch(0.62 0.01 285);
+  --ink: oklch(0.18 0.03 275);            /* near-black headings #0f0f1a */
+  --foreground: oklch(0.22 0.025 275);
+  --muted: oklch(0.965 0.006 280);
+  --muted-foreground: oklch(0.5 0.02 275);
 
-  --card: oklch(0.205 0.006 285);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0.006 285);
-  --popover-foreground: oklch(0.985 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 275);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 275);
 
-  /* Emerald — money accent */
-  --accent: oklch(0.72 0.17 162);
-  --accent-foreground: oklch(0.145 0.005 285);
+  /* Indigo — scholar accent */
+  --accent: oklch(0.51 0.23 277);         /* indigo-600 #4f46e5 */
+  --accent-foreground: oklch(0.99 0.003 280);
+  --accent-soft: oklch(0.93 0.04 277);    /* indigo wash #e0e7ff */
+  --accent-softer: oklch(0.965 0.02 277);
 
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.145 0.005 285);
-  --secondary: oklch(0.265 0.006 285);
-  --secondary-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.18 0.03 275);
+  --primary-foreground: oklch(0.99 0.003 280);
+  --secondary: oklch(0.965 0.006 280);
+  --secondary-foreground: oklch(0.18 0.03 275);
 
-  --destructive: oklch(0.62 0.22 27);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.99 0.003 280);
 
-  --border: oklch(0.265 0.006 285);
-  --input: oklch(0.265 0.006 285);
-  --ring: oklch(0.72 0.17 162);
+  --border: oklch(0.92 0.006 280);
+  --input: oklch(0.92 0.006 280);
+  --ring: oklch(0.51 0.23 277);
 }
 
-/* Single-mode dark UI — keep .dark mirror for any shadcn that probes it */
+/* Keep a .dark mirror so any shadcn probe still resolves; app is light-first */
 .dark {
-  --background: oklch(0.145 0.005 285);
-  --foreground: oklch(0.985 0 0);
+  --background: oklch(0.99 0.003 280);
+  --foreground: oklch(0.22 0.025 275);
 }
 
 @layer base {
@@ -97,14 +104,15 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background-color: color-mix(in oklab, var(--accent) 30%, transparent);
-    color: var(--foreground);
+    background-color: color-mix(in oklab, var(--accent) 22%, transparent);
+    color: var(--ink);
   }
 }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
+  .font-display { font-family: var(--font-display); }
 }
 
 @keyframes ticker-in {
@@ -118,4 +126,8 @@
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
 }
