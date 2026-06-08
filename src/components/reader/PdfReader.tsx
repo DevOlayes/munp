@@ -604,7 +604,7 @@ export function PdfReader({
                   aria-label={`Highlight ${c}`}
                 />
               ))}
-              <div className="mx-1 h-5 w-px bg-zinc-700" />
+              <div className="mx-1 h-5 w-px bg-border" />
               <button
                 onClick={() => onAddHighlight("yellow", { withNote: true })}
                 className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-ink hover:bg-secondary"
@@ -637,7 +637,7 @@ export function PdfReader({
                 {manifest?.chapters.map((c) => (
                   <div
                     key={`tick-${c.page}-${c.title}`}
-                    className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-700"
+                    className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border"
                     style={{ left: numPages ? `${(c.page / numPages) * 100}%` : 0 }}
                     title={c.title}
                   />
@@ -1193,7 +1193,7 @@ function TypeBadge({ type }: { type: TocItemType }) {
     quiz: { label: "?", cls: "bg-accent-soft text-accent" },
     activity: { label: "✓", cls: "bg-sky-500/20 text-sky-300" },
     challenge: { label: "⚡", cls: "bg-amber-500/20 text-amber-300" },
-    resource: { label: "→", cls: "bg-zinc-700 text-foreground" },
+    resource: { label: "→", cls: "bg-border text-foreground" },
   } as const;
   const m = map[type];
   return <span className={`mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-bold ${m.cls}`}>{m.label}</span>;
