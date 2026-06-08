@@ -82,7 +82,7 @@ function ReaderPage() {
     return (
       <div className="grid min-h-screen place-items-center bg-zinc-950 px-6 text-center">
         <div className="max-w-md">
-          <p className="text-xs font-mono uppercase tracking-widest text-emerald-400">Reader</p>
+          <p className="text-xs font-mono uppercase tracking-widest text-indigo-400">Reader</p>
           <h1 className="mt-3 text-2xl font-semibold text-zinc-100">This title isn't readable yet</h1>
           <p className="mt-3 text-sm text-zinc-500">
             No PDF has been uploaded for <em>{book.title}</em>. Upload one from the admin dashboard and it will
@@ -92,7 +92,7 @@ function ReaderPage() {
             <Link to="/book/$slug" params={{ slug: book.slug }} className="rounded-lg border border-zinc-800 px-5 py-2.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-900">
               Back to book
             </Link>
-            <Link to="/admin" className="rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950">
+            <Link to="/admin" className="rounded-lg bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-zinc-950">
               Open admin
             </Link>
           </div>
