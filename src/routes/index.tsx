@@ -102,12 +102,12 @@ function HomePage() {
       </section>
 
       {/* Vault / book grid */}
-      <section id="vault" className="border-t border-border bg-secondary/40 py-16 sm:py-20">
+      <section id="vault" className="py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="mb-16 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">The Catalog</h2>
-              <p className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
+              <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-accent">The Catalog</h2>
+              <p className="mt-2 font-display text-4xl font-bold tracking-tight text-ink md:text-5xl">
                 Current releases
               </p>
             </div>
