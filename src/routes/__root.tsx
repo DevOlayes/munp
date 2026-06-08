@@ -16,13 +16,13 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <p className="text-xs font-mono uppercase tracking-widest text-accent">404</p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">Page not found</h1>
+        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink">Page not found</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <Link
           to="/"
-          className="mt-8 inline-flex items-center rounded-lg bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-white"
+          className="mt-8 inline-flex items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
         >
           Back to storefront
         </Link>
