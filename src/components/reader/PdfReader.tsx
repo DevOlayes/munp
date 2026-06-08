@@ -88,9 +88,9 @@ const COLOR_BG: Record<Highlight["color"], string> = {
 };
 
 const THEME_BG: Record<ReaderState["theme"]["mode"], string> = {
-  dark: "bg-zinc-950",
+  dark: "bg-[#0b0b12]",
   sepia: "bg-[#f4ecd8]",
-  light: "bg-white",
+  light: "bg-card",
 };
 
 type Sheet = null | "toc" | "notes" | "settings" | "search" | "goto";
