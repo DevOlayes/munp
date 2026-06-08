@@ -8,7 +8,6 @@ import { BookCard } from "@/components/book-card";
 import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
-import heroIllustration from "@/assets/hero-illustration.png";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
