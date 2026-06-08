@@ -44,71 +44,63 @@ function HomePage() {
       <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden px-6 pb-16 pt-14 sm:pb-20 sm:pt-20">
+      <section className="relative overflow-hidden px-6 pb-12 pt-14 sm:pt-20">
         {/* soft background wash */}
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-24 top-0 size-96 rounded-full bg-accent-soft blur-3xl opacity-60" />
-          <div className="absolute -right-20 top-40 size-80 rounded-full bg-accent-softer blur-3xl opacity-80" />
+          <div className="absolute -left-24 top-0 size-96 rounded-full bg-accent-soft blur-3xl opacity-50" />
+          <div className="absolute right-0 top-32 size-80 rounded-full bg-accent-softer blur-3xl opacity-70" />
         </div>
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent shadow-sm">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-accent" />
-              </span>
-              New release — AI Agency in 30 Days
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/10 bg-accent-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-accent" />
+            </span>
+            New release — AI Agency in 30 Days
+          </div>
+
+          <div className="grid items-end gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <h1 className="font-display text-6xl font-bold leading-[0.9] tracking-tight text-balance text-ink md:text-8xl">
+                Level up your <span className="italic text-accent">income</span> skills.
+              </h1>
+              <p className="mt-8 max-w-2xl text-xl leading-relaxed text-muted-foreground text-pretty md:text-2xl">
+                Practical, project-based playbooks on AI, money, and leverage — designed for
+                builders who want to ship products and grow their income.
+              </p>
             </div>
-            <h1 className="mb-6 font-display text-5xl font-bold leading-[1.05] tracking-tight text-balance text-ink md:text-6xl">
-              Level up your <span className="text-accent">income skills.</span>
-            </h1>
-            <p className="mb-8 max-w-[52ch] text-lg text-muted-foreground text-pretty">
-              Practical, project-based playbooks on AI, money, and leverage — designed for
-              builders who want to ship products and grow their income.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-4 lg:col-span-4">
               <a
                 href="#vault"
-                className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/25 hover:bg-accent/90"
+                className="w-full rounded-xl bg-accent px-8 py-5 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_hsl(var(--ink))]"
+                style={{ ["--ink" as string]: "var(--ink)" }}
               >
                 Browse the catalog
               </a>
               <Link
                 to="/library"
-                className="rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold text-ink shadow-sm hover:bg-secondary"
+                className="w-full rounded-xl border-2 border-ink bg-card px-8 py-5 text-center text-lg font-bold text-ink transition-all hover:bg-accent-soft"
               >
                 My Library →
               </Link>
             </div>
           </div>
 
-          <div className="relative">
-            <div className="absolute inset-6 -z-10 rounded-[2.5rem] bg-accent-soft" />
-            <img
-              src={heroIllustration}
-              alt="Learner building income skills with AI tools"
-              width={1024}
-              height={1024}
-              className="mx-auto w-full max-w-lg drop-shadow-xl"
-              style={{ animation: "float-slow 6s ease-in-out infinite" }}
-            />
-          </div>
+          {/* Proof counters */}
+          <dl className="mt-20 grid grid-cols-2 gap-6 border-t border-ink/10 pt-12 md:grid-cols-4">
+            {[
+              ["7,200+", "Books sold"],
+              ["1,240", "Members"],
+              ["4.9", "Avg rating"],
+              ["12", "Countries reading"],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <dd className="font-display text-4xl font-bold tracking-tighter text-ink">{n}</dd>
+                <dt className="mt-1 text-sm font-bold uppercase tracking-widest text-muted-foreground">{l}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
-
-        {/* Proof counters */}
-        <dl className="mx-auto mt-12 grid max-w-7xl grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            ["7,200+", "Books sold"],
-            ["1,240", "Community members"],
-            ["4.9", "Average rating"],
-            ["12", "Countries reading"],
-          ].map(([n, l]) => (
-            <div key={l} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <dd className="font-display text-2xl font-bold text-ink md:text-3xl">{n}</dd>
-              <dt className="mt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{l}</dt>
-            </div>
-          ))}
-        </dl>
       </section>
 
       {/* Vault / book grid */}
