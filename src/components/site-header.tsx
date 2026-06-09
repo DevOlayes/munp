@@ -96,22 +96,3 @@ export function SiteHeader() {
     </nav>
   );
 }
-
-function CurrencyToggle({ currency, onChange }: { currency: "NGN" | "USD"; onChange: (c: "NGN" | "USD") => void }) {
-  return (
-    <div className="inline-flex rounded-full border border-border bg-secondary p-1">
-      {(["NGN", "USD"] as const).map((c) => (
-        <button
-          key={c}
-          type="button"
-          onClick={() => onChange(c)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-            currency === c ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink"
-          }`}
-        >
-          {c === "NGN" ? "₦ NGN" : "$ USD"}
-        </button>
-      ))}
-    </div>
-  );
-}
