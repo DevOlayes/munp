@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useCurrency } from "@/lib/currency";
 
 export function SiteHeader() {
-  const { currency, setCurrency } = useCurrency();
   const [open, setOpen] = useState(false);
 
   // Lock body scroll while the mobile sheet is open
