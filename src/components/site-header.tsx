@@ -33,7 +33,7 @@ export function SiteHeader() {
           <Link to="/library" className="text-sm font-medium text-muted-foreground hover:text-ink">
             My Library
           </Link>
-          <CurrencyToggle currency={currency} onChange={setCurrency} />
+          <a
           <a
             href="https://chat.whatsapp.com/your-community-link"
             target="_blank"
