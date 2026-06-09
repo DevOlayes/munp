@@ -63,6 +63,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async (): Promise<{ currency: Currency }> => {
+    try {
+      const currency = await getDetectedCurrency();
+      return { currency };
+    } catch {
+      return { currency: "USD" };
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
