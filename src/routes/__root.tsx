@@ -9,7 +9,8 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import { CurrencyProvider } from "@/lib/currency";
+import { CurrencyProvider, type Currency } from "@/lib/currency";
+import { getDetectedCurrency } from "@/lib/geo.functions";
 
 function NotFoundComponent() {
   return (
