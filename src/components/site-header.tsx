@@ -34,7 +34,6 @@ export function SiteHeader() {
             My Library
           </Link>
           <a
-          <a
             href="https://chat.whatsapp.com/your-community-link"
             target="_blank"
             rel="noreferrer"
