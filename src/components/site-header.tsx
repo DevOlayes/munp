@@ -64,10 +64,6 @@ export function SiteHeader() {
         <div className="sm:hidden">
           <div className="fixed inset-0 top-16 z-30 bg-ink/20 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="fixed inset-x-0 top-16 z-40 border-b border-border bg-background px-4 pb-6 pt-4 shadow-2xl">
-            <div className="mb-4">
-              <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Currency</p>
-              <CurrencyToggle currency={currency} onChange={setCurrency} />
-            </div>
             <nav className="flex flex-col gap-1">
               {[
                 { to: "/", label: "Browse courses" },
