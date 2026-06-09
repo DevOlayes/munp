@@ -137,10 +137,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { currency } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CurrencyProvider>
+      <CurrencyProvider currency={currency}>
         <Outlet />
       </CurrencyProvider>
     </QueryClientProvider>
