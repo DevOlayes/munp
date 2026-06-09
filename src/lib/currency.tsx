@@ -1,42 +1,27 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
 export type Currency = "NGN" | "USD";
 
 interface CurrencyContextValue {
   currency: Currency;
-  setCurrency: (c: Currency) => void;
   format: (ngn: number, usd: number) => string;
   symbol: string;
 }
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
-const STORAGE_KEY = "fortuna:currency";
-
-function detectInitial(): Currency {
-  if (typeof window === "undefined") return "NGN";
-  const stored = window.localStorage.getItem(STORAGE_KEY) as Currency | null;
-  if (stored === "NGN" || stored === "USD") return stored;
-  // Best-effort geo guess — real geo runs server-side once Cloud is enabled.
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (tz.includes("Lagos") || tz.includes("Africa")) return "NGN";
-  } catch { /* noop */ }
-  return "USD";
-}
-
-export function CurrencyProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrencyState] = useState<Currency>("NGN");
-
-  useEffect(() => {
-    setCurrencyState(detectInitial());
-  }, []);
-
-  const setCurrency = (c: Currency) => {
-    setCurrencyState(c);
-    if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, c);
-  };
-
+/**
+ * Currency is decided server-side from the visitor's location (see
+ * geo.functions.ts) and passed in here. Nigeria → NGN, everyone else → USD.
+ * There is no manual toggle — pricing follows location.
+ */
+export function CurrencyProvider({
+  currency,
+  children,
+}: {
+  currency: Currency;
+  children: ReactNode;
+}) {
   const symbol = currency === "NGN" ? "₦" : "$";
 
   const format = (ngn: number, usd: number) => {
@@ -45,7 +30,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, format, symbol }}>
+    <CurrencyContext.Provider value={{ currency, format, symbol }}>
       {children}
     </CurrencyContext.Provider>
   );
