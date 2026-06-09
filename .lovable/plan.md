@@ -1,63 +1,74 @@
-# OPay Automatic Payments + User Accounts
+# Plan: Location-based pricing + account-gated interactions
 
-Replace the current demo/manual-transfer checkout with OPay's hosted Cashier (Express Checkout) flow, backed by Lovable Cloud. Buyers sign in, pay on OPay's hosted page, and access is granted automatically once OPay confirms the payment via a signed webhook.
+Two distinct pieces of work. Buying and browsing stay fully open; only *rating, commenting, and submitting testimonials* require a real account.
 
-## How the OPay flow works (from their docs)
+## Part 1 — Currency by location (remove the toggle)
+
+Today currency is a manual NGN/USD toggle in the header, stored in `localStorage` and guessed from timezone.
+
+What changes:
+- Detect the visitor's country **server-side** on first load. Our app runs on a Cloudflare Worker, which exposes the visitor's country on each request — no third-party IP service or key needed.
+- Rule: country = Nigeria → prices in **₦ (NGN)**; any other country → **$ (USD)**.
+- Remove the `CurrencyToggle` from the header (desktop + mobile menu).
+- Keep the `useCurrency()` / `format()` helpers so every price on cards, book pages, checkout keeps working — they just read the auto-detected currency instead of a toggle.
+- Keep a safe fallback (USD) if country can't be determined.
 
 ```text
-Buyer clicks "Pay with OPay"
-   -> our server creates an order row (status: pending)
-   -> our server calls OPay Cashier Create (HMAC-SHA512 signed) 
-   -> OPay returns cashierUrl
-   -> we redirect buyer to cashierUrl (card / bank transfer / OPay wallet / USSD)
-   -> buyer pays, OPay redirects them back to /payment/return
-   -> SEPARATELY, OPay POSTs a signed callback to /api/public/opay/callback
-        -> we verify signature, mark order paid, grant entitlement
-   -> return page polls order status and, once paid, opens the reader
+Visitor → Worker reads request country → currency decided once
+   ├─ NG  → ₦ everywhere
+   └─ else → $ everywhere   (no UI control shown)
 ```
 
-Endpoints: sandbox `https://testapi.opaycheckout.com/api/v1/international/cashier/create`, live `https://liveapi.opaycheckout.com/...`. Requests need headers `Authorization: Bearer {PublicKey}`, `MerchantId`, and a body signature (HMAC-SHA512 of the sorted-by-key JSON payload using the Private Key). Amounts are in minor units (kobo) — NGN price × 100.
+## Part 2 — Accounts that gate interactions
 
-## 1. Enable Lovable Cloud
-Provision the backend (database, auth, secrets, server runtime). Required to securely hold the OPay Private Key, sign requests, store orders, and receive the webhook.
+This requires a backend (accounts + database). I'll enable **Lovable Cloud** first. Note: this is the same backend the paused OPay work needs — enabling it earlier was blocked by workspace balance, so that needs to be resolved for this to build.
 
-## 2. Secrets
-Store OPay credentials via the secure secrets form (server-only, never in the bundle):
-`OPAY_MERCHANT_ID`, `OPAY_PUBLIC_KEY`, `OPAY_SECRET_KEY`, and `OPAY_ENV` (set to `sandbox` now, flip to `live` later).
+### What stays open (no login)
+- Browsing the storefront and book pages.
+- Buying a course and the existing **email → access code → reader** flow (unchanged).
 
-## 3. Database (migration with GRANTs + RLS)
-- `profiles` — id (FK auth.users), email, display_name; auto-created on signup via trigger.
-- `app_role` enum (`admin`, `user`) + `user_roles` table + `has_role()` security-definer function (admin gate, no roles on profiles).
-- `orders` — id, user_id, book_slug, reference (unique), opay_order_no, amount_kobo, currency, status (`pending|paid|failed|cancelled`), created_at, paid_at. RLS: users read their own orders; inserts/writes happen server-side.
-- `entitlements` — user_id, book_slug, source (`purchase|manual`), granted_at, unique(user_id, book_slug). RLS: users read their own.
-Each table gets explicit GRANTs (authenticated + service_role) and RLS policies scoped to `auth.uid()`.
+### What requires a full account
+- Rating a course
+- Commenting on a course
+- Submitting a testimonial
 
-## 4. Authentication (real accounts)
-- Email/password + Google sign-in (Lovable defaults) on a redesigned `/login` (and signup) in the Indigo Scholar style.
-- `_authenticated/` layout gate (integration-managed) for reader/library/checkout actions; public pages stay public.
-- Root `onAuthStateChange` listener for cache invalidation.
+### Sign-up / profile
+- Email + password and Google sign-in.
+- "Fully registered" = account created **and** a display name set. That's the bar to interact.
+- Two entry states when someone clicks a gated action:
+  - **Not signed in / no account** → prompt to create an account.
+  - **Signed in but profile incomplete** (e.g. they only have a purchase email on file) → prompt to complete profile (add display name) before interacting.
 
-## 5. Server logic
-- `createOpayCheckout` server fn (auth-protected): validates book + price, creates a `pending` order with a unique reference, builds the signed Cashier Create request, returns `cashierUrl`. Reads OPay secrets inside the handler.
-- `getOrderStatus` server fn (auth-protected): returns the buyer's order status for the return-page poll.
-- Server route `POST /api/public/opay/callback`: verifies the callback `sha512` HMAC signature against the raw body using the Private Key, looks up the order by reference, confirms status via the OPay Payment Status Query API (defense-in-depth), then marks the order paid and grants the entitlement using the admin client. Always returns `200` on receipt per OPay's retry rules.
+### Moderation (per your choice)
+- Ratings and comments are **submitted but hidden until approved** in the admin dashboard.
+- Displayed star numbers on cards/book pages **stay as the current showcase numbers** — real ratings are collected and shown as individual approved reviews, they don't recompute the headline score.
+- Testimonials, once approved, appear on the **homepage testimonial wall and the relevant book page**.
 
-## 6. Frontend
-- Rewrite `src/routes/checkout.$slug.tsx`: require sign-in, show order summary, a primary "Pay with OPay" button that calls `createOpayCheckout` and redirects to `cashierUrl`. Remove the manual-transfer/demo "I've made the transfer" path.
-- New `src/routes/payment.return.tsx`: reads the reference, polls `getOrderStatus`, shows success (with "Open reader" CTA) / pending / failed states.
-- Update reader/library access checks to read entitlements from Cloud (replacing localStorage in `src/lib/entitlements.ts`); keep a thin compatibility layer so the admin view keeps working.
-- Update `/admin` to gate on the `admin` role and list real orders + entitlements, with a manual-grant action (source `manual`).
-
-## 7. Cleanup & memory
-- Remove localStorage-based entitlement/demo logic now superseded by Cloud.
-- Update project memory to record OPay as the payment provider (sandbox-first), the orders/entitlements model, and that access requires a real account.
-
-## What I'll need from you
-- After Cloud is on, paste the four OPay secrets into the secure form (Merchant ID, Public Key, Secret/Private Key, env).
-- In your OPay merchant dashboard, set the webhook URL to `https://munp.lovable.app/api/public/opay/callback` (and the dev URL for testing).
-- We'll test the full flow on sandbox, then I'll flip `OPAY_ENV` to `live` when you're ready.
+### Flow
+```text
+Click "Rate" / "Comment" / "Leave a testimonial"
+   ├─ no account      → "Create an account" modal → sign up → back to action
+   ├─ profile incomplete → "Complete your profile" (add display name) → back to action
+   └─ ready           → submit → goes to moderation queue → appears after approval
+```
 
 ## Technical notes
-- Signature: sort payload keys alphabetically, `JSON.stringify`, HMAC-SHA512 with the Private Key (Node `crypto`, available in the Worker runtime). Callback verification uses the same algorithm over the raw request body with `timingSafeEqual`.
-- All OPay calls and secret reads happen only in server functions / server routes — never client-side.
-- Currency: charge NGN in kobo (price × 100); the existing USD path can stay display-only or be dropped since OPay is Naira-first.
+
+- **Enable Lovable Cloud** (accounts + database + admin).
+- **Currency**: a small server function reads the Worker request country (`cf-ipcountry` header) and returns the currency; `CurrencyProvider` initializes from it during SSR. Remove toggle UI and the timezone guess.
+- **Auth**: email/password + Google (via the Lovable broker). Root `onAuthStateChange` listener. A `profiles` table (id → auth.users, email, display_name). Profile is "complete" when display_name is set.
+- **Roles**: separate `user_roles` table + `has_role()` security-definer function; `admin` role gates the moderation/admin views.
+- **Data tables** (each with GRANTs + RLS):
+  - `course_reviews` — user_id, book_slug, rating (1–5), comment, status (`pending|approved|rejected`), created_at.
+  - `testimonials` — user_id, book_slug (nullable for general), quote, role/title, status, created_at.
+  - Authenticated users insert their own rows (status defaults to pending); everyone reads only `approved` rows; admins read all and update status.
+- **UI**:
+  - Gated action components (rating widget, comment box, "leave a testimonial") with a shared "sign in / complete profile" gate.
+  - Book page: replace static testimonials section with approved DB testimonials + a "Leave a testimonial" CTA; add a reviews/comments area.
+  - Homepage `TestimonialWall`: show approved testimonials.
+  - Admin dashboard: moderation queue (approve/reject reviews & testimonials), gated by `admin` role.
+- **Auth pages**: redesign `/login` into proper sign-in/sign-up (Indigo Scholar style) plus a "complete profile" step. The existing email + Access ID purchase flow stays separate and untouched.
+
+## Out of scope here
+- OPay payment integration (separate, paused on Cloud balance).
+- Changing the purchase/access-code mechanism.

@@ -9,7 +9,8 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import { CurrencyProvider } from "@/lib/currency";
+import { CurrencyProvider, type Currency } from "@/lib/currency";
+import { getDetectedCurrency } from "@/lib/geo.functions";
 
 function NotFoundComponent() {
   return (
@@ -62,6 +63,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async (): Promise<{ currency: Currency }> => {
+    try {
+      const currency = await getDetectedCurrency();
+      return { currency };
+    } catch {
+      return { currency: "USD" };
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -128,10 +137,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { currency } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CurrencyProvider>
+      <CurrencyProvider currency={currency}>
         <Outlet />
       </CurrencyProvider>
     </QueryClientProvider>

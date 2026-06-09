@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useCurrency } from "@/lib/currency";
 
 export function SiteHeader() {
-  const { currency, setCurrency } = useCurrency();
   const [open, setOpen] = useState(false);
 
   // Lock body scroll while the mobile sheet is open
@@ -35,7 +33,6 @@ export function SiteHeader() {
           <Link to="/library" className="text-sm font-medium text-muted-foreground hover:text-ink">
             My Library
           </Link>
-          <CurrencyToggle currency={currency} onChange={setCurrency} />
           <a
             href="https://chat.whatsapp.com/your-community-link"
             target="_blank"
@@ -67,10 +64,6 @@ export function SiteHeader() {
         <div className="sm:hidden">
           <div className="fixed inset-0 top-16 z-30 bg-ink/20 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="fixed inset-x-0 top-16 z-40 border-b border-border bg-background px-4 pb-6 pt-4 shadow-2xl">
-            <div className="mb-4">
-              <p className="mb-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Currency</p>
-              <CurrencyToggle currency={currency} onChange={setCurrency} />
-            </div>
             <nav className="flex flex-col gap-1">
               {[
                 { to: "/", label: "Browse courses" },
@@ -101,24 +94,5 @@ export function SiteHeader() {
         </div>
       )}
     </nav>
-  );
-}
-
-function CurrencyToggle({ currency, onChange }: { currency: "NGN" | "USD"; onChange: (c: "NGN" | "USD") => void }) {
-  return (
-    <div className="inline-flex rounded-full border border-border bg-secondary p-1">
-      {(["NGN", "USD"] as const).map((c) => (
-        <button
-          key={c}
-          type="button"
-          onClick={() => onChange(c)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-            currency === c ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-ink"
-          }`}
-        >
-          {c === "NGN" ? "₦ NGN" : "$ USD"}
-        </button>
-      ))}
-    </div>
   );
 }
