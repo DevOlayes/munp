@@ -51,6 +51,7 @@
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-brand: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 :root {
