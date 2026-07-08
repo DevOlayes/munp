@@ -1,44 +1,57 @@
-# Plan: Purchase flow, gated course preview, responsiveness & social proof
+# Plan: Switch to Flutterwave payments
 
-Five distinct fixes from your feedback.
+## Answer to your question
+Yes — a Flutterwave **individual / unregistered business account** (the option for people without CAC registration) can accept online payments through their API. It uses the same **Flutterwave Standard (v3)** flow as registered businesses:
+1. Your server creates a payment link.
+2. The customer is redirected to Flutterwave's hosted checkout to pay (card, bank transfer, USSD, Opay, etc.).
+3. After payment, Flutterwave redirects back to your site and you **verify** the transaction server-side before granting access.
+4. A webhook is used as a backup confirmation.
 
-## 1. Clear "Buy" call-to-action (max 2 steps to buy)
+This replaces the old Opay-manual / Stripe demo flow entirely.
 
-Right now the book page says "Get instant access" (vague) and the course preview only offers "Start course" — which never leads to a purchase.
+## What you'll need to provide
+- **Flutterwave Secret Key** (`FLWSECK-...`) — stored securely as a server secret.
+- **Flutterwave Public Key** (`FLWPUBK-...`) — safe in code.
+- A **webhook secret hash** (you set this in the Flutterwave dashboard) — stored as a server secret.
 
-- **Book page (`book.$slug.tsx`)**: rename the primary CTA from *"Get instant access"* to **"Buy now — {price}"** (shows the actual price, e.g. "Buy now — ₦5,500"). Same rename on the sticky/final CTA strip. This links straight to `/checkout/$slug` (step 1 → step 2 = buy). Secondary button becomes **"Preview course"**.
-- **Course preview page (`learn.$slug.index.tsx`)**: add a prominent **"Buy this course — {price}"** button in the hero, right next to Start/Resume, linking to `/checkout/$slug`. This guarantees the buy button is always one tap away from the preview.
-- Wire pricing into these buttons via the existing `useCurrency()` + `getBookBySlug()` helpers so NGN/USD shows correctly.
+I'll set up the secure form to collect the secret key and webhook hash when we start building. (Get them from Flutterwave Dashboard → Settings → API Keys / Webhooks.)
 
-## 2. Lock course content until purchased (real "preview")
+## Implementation
 
-Today `/learn/$slug/$nodeId` renders every lesson and quiz in full for free. We make the preview show *structure only*.
+### 1. Server: create payment (server function)
+New `src/lib/payments.functions.ts` with a `createFlutterwavePayment` server function:
+- Input: book slug (+ optional email/name).
+- Looks up the book price server-side (never trusts a client-sent amount).
+- Uses NGN or USD based on the visitor's currency (existing geo logic).
+- Calls `POST https://api.flutterwave.com/v3/payments` with a unique `tx_ref`, amount, currency, `redirect_url` pointing to `/checkout/$slug/verify`, and customer info.
+- Returns the hosted payment link; the client redirects to it.
 
-- **Preview (`learn.$slug.index.tsx`)** already lists modules → lesson/quiz titles with minutes. Keep that, but:
-  - When the visitor is **not entitled** (`hasEntitlement(slug)` from `src/lib/entitlements.ts`), lesson/quiz rows are non-clickable and show a small lock icon instead of linking into the reader.
-  - Add a "🔒 Full lessons unlock after purchase" note and the Buy button from item 1.
-  - Allow exactly **one** free sample: the very first lesson stays clickable so people can taste the quality. (Confirm below if you'd rather lock everything with zero preview.)
-- **Viewer (`learn.$slug.$nodeId.tsx`)**: on load, if not entitled and the node isn't the free sample lesson, render a **paywall panel** (lesson title + "This lesson is locked" + Buy button) instead of the lesson blocks, takeaways, and quizzes. Entitled users see everything as normal.
-- No backend needed — entitlements already persist in `localStorage` and the checkout demo already calls `grantEntitlement()`, so buying (even in demo mode) immediately unlocks the course.
+### 2. Server: verify payment (server function)
+`verifyFlutterwavePayment` server function:
+- Input: `transaction_id` + `tx_ref` from the redirect.
+- Calls `GET https://api.flutterwave.com/v3/transactions/{id}/verify`.
+- Confirms `status === "successful"`, the amount and currency match the book's expected price, and the `tx_ref` matches.
+- Returns a verified result the client uses to grant the entitlement.
 
-## 3. Fix the broken menu button in the viewer
+### 3. Webhook (backup confirmation)
+New server route `src/routes/api/public/flutterwave-webhook.ts`:
+- Verifies the `verif-hash` header against the stored webhook secret.
+- Logs/acknowledges successful charges (used as a failsafe; primary grant happens on redirect verify).
 
-The "Contents" toggle (top-right of the course viewer) is the drawer control. I'll reproduce it in the preview browser, confirm the failure, and fix it — most likely the drawer open-state/scroll-lock or an overlay z-index issue. I'll verify the drawer opens, lists contents, and closes on mobile and tablet.
+### 4. Checkout page rewrite (`src/routes/checkout.$slug.tsx`)
+- Remove the Opay-manual and "simulate payment" demo blocks and the amber "Demo mode" notice.
+- Single **"Pay {price} securely with Flutterwave"** button that calls `createFlutterwavePayment` and redirects to the returned link.
+- Keep the price summary and "back to book" link.
 
-## 4. Full responsive pass (mobile / tablet / laptop)
+### 5. New verify/success route (`src/routes/checkout.$slug.verify.tsx`)
+- Reads `transaction_id`, `tx_ref`, `status` from the redirect query params.
+- Calls `verifyFlutterwavePayment`; on success calls the existing `grantEntitlement({ source: "purchase" })` and shows the Access ID + "Open reader" / "Go to library" success screen (reusing the current success UI).
+- On failure/cancel: shows a retry message linking back to checkout.
 
-Audit and fix layout on every key page: home (`index.tsx`), book page, course preview, course viewer, checkout, library, admin. Apply the project's responsive rules: grid→flex promotion with `min-w-0` / `shrink-0` / `truncate` on header rows, fluid type scales, no fixed widths that overflow small screens, tap targets ≥44px. I'll verify with the preview at mobile, tablet, and desktop widths and screenshot each.
+## Notes / decisions
+- Entitlements still persist client-side (`localStorage`) as today, but they're now granted **only after real server-side verification** of a successful Flutterwave charge — no more instant demo grant.
+- For durable, per-user purchase records (surviving cleared browsers, visible in the admin dashboard across devices), we'd later enable Lovable Cloud to store orders in a database. Not required to start taking payments; I can propose that as a follow-up.
+- Amount/currency are always computed server-side from the catalog, so the price can't be tampered with from the browser.
 
-## 5. Generate 1,000 weighted social-proof entries
-
-Replace the 6-item `LIVE_PURCHASES` array with a generated pool so names don't visibly repeat.
-
-- New data file `src/data/social-proof.ts` with **1,000 buyers**: **700 Nigerian**, **200 other-African** (Kenya, Ghana, South Africa, Uganda, Tanzania, Rwanda, etc.), **100 European** (UK, Germany, France, Netherlands, Ireland, etc.). Each entry: realistic region-appropriate name, initials, city, and a randomly assigned course title from the catalog.
-- **Weighted rotation** in `live-ticker.tsx`: each shown notification is picked so ~**70% Nigerian, 20% other-African, 10% European**, drawn randomly from the pool (no fixed order), so repeats are effectively invisible.
-
-## Technical notes
-- Entitlement gating stays client-side (`localStorage`) — consistent with the current demo; no Cloud change required for this task.
-- Only presentation/data files change: `book.$slug.tsx`, `learn.$slug.index.tsx`, `learn.$slug.$nodeId.tsx`, `live-ticker.tsx`, new `social-proof.ts`, plus responsive tweaks across route/component files. Course content data files are untouched.
-
-## One decision for you
-For the course preview, do you want **one free sample lesson** (recommended — lets people judge quality before buying) or **everything locked** with zero preview? I'll default to one free sample unless you say otherwise.
+## One thing to confirm
+Do you want to go live with real payments straight away (I'll ask for your live keys), or start in Flutterwave **test mode** first so we can run a full test transaction before switching to live keys?
