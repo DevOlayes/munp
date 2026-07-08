@@ -20,6 +20,8 @@ import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 import { Route as LearnSlugIndexRouteImport } from './routes/learn.$slug.index'
 import { Route as LearnSlugNodeIdRouteImport } from './routes/learn.$slug.$nodeId'
+import { Route as CheckoutSlugVerifyRouteImport } from './routes/checkout.$slug.verify'
+import { Route as ApiPublicFlutterwaveWebhookRouteImport } from './routes/api/public/flutterwave-webhook'
 
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
@@ -76,6 +78,17 @@ const LearnSlugNodeIdRoute = LearnSlugNodeIdRouteImport.update({
   path: '/$nodeId',
   getParentRoute: () => LearnSlugRoute,
 } as any)
+const CheckoutSlugVerifyRoute = CheckoutSlugVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => CheckoutSlugRoute,
+} as any)
+const ApiPublicFlutterwaveWebhookRoute =
+  ApiPublicFlutterwaveWebhookRouteImport.update({
+    id: '/api/public/flutterwave-webhook',
+    path: '/api/public/flutterwave-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -84,9 +97,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
-  '/checkout/$slug': typeof CheckoutSlugRoute
+  '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
+  '/checkout/$slug/verify': typeof CheckoutSlugVerifyRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
@@ -97,8 +112,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
-  '/checkout/$slug': typeof CheckoutSlugRoute
+  '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
+  '/checkout/$slug/verify': typeof CheckoutSlugVerifyRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug': typeof LearnSlugIndexRoute
 }
@@ -110,9 +127,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
-  '/checkout/$slug': typeof CheckoutSlugRoute
+  '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
+  '/checkout/$slug/verify': typeof CheckoutSlugVerifyRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
@@ -128,6 +147,8 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
+    | '/checkout/$slug/verify'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +161,8 @@ export interface FileRouteTypes {
     | '/book/$slug'
     | '/checkout/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
+    | '/checkout/$slug/verify'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug'
   id:
@@ -153,6 +176,8 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
+    | '/checkout/$slug/verify'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesById: FileRoutesById
@@ -164,9 +189,10 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RecoverRoute: typeof RecoverRoute
   BookSlugRoute: typeof BookSlugRoute
-  CheckoutSlugRoute: typeof CheckoutSlugRoute
+  CheckoutSlugRoute: typeof CheckoutSlugRouteWithChildren
   LearnSlugRoute: typeof LearnSlugRouteWithChildren
   ReadBookIdRoute: typeof ReadBookIdRoute
+  ApiPublicFlutterwaveWebhookRoute: typeof ApiPublicFlutterwaveWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -248,8 +274,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnSlugNodeIdRouteImport
       parentRoute: typeof LearnSlugRoute
     }
+    '/checkout/$slug/verify': {
+      id: '/checkout/$slug/verify'
+      path: '/verify'
+      fullPath: '/checkout/$slug/verify'
+      preLoaderRoute: typeof CheckoutSlugVerifyRouteImport
+      parentRoute: typeof CheckoutSlugRoute
+    }
+    '/api/public/flutterwave-webhook': {
+      id: '/api/public/flutterwave-webhook'
+      path: '/api/public/flutterwave-webhook'
+      fullPath: '/api/public/flutterwave-webhook'
+      preLoaderRoute: typeof ApiPublicFlutterwaveWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface CheckoutSlugRouteChildren {
+  CheckoutSlugVerifyRoute: typeof CheckoutSlugVerifyRoute
+}
+
+const CheckoutSlugRouteChildren: CheckoutSlugRouteChildren = {
+  CheckoutSlugVerifyRoute: CheckoutSlugVerifyRoute,
+}
+
+const CheckoutSlugRouteWithChildren = CheckoutSlugRoute._addFileChildren(
+  CheckoutSlugRouteChildren,
+)
 
 interface LearnSlugRouteChildren {
   LearnSlugNodeIdRoute: typeof LearnSlugNodeIdRoute
@@ -272,20 +324,11 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RecoverRoute: RecoverRoute,
   BookSlugRoute: BookSlugRoute,
-  CheckoutSlugRoute: CheckoutSlugRoute,
+  CheckoutSlugRoute: CheckoutSlugRouteWithChildren,
   LearnSlugRoute: LearnSlugRouteWithChildren,
   ReadBookIdRoute: ReadBookIdRoute,
+  ApiPublicFlutterwaveWebhookRoute: ApiPublicFlutterwaveWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
