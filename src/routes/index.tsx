@@ -13,13 +13,13 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Fortuna — AI & Money E-books for the Digital Operator" },
+      { title: "EarnAiWay — AI & Money E-books for the Digital Operator" },
       {
         name: "description",
         content:
           "Curated playbooks on leverage, technical finance, and automated income. Built for operators who prioritize output over activity.",
       },
-      { property: "og:title", content: "Fortuna — AI & Money E-books" },
+      { property: "og:title", content: "EarnAiWay — AI & Money E-books" },
       {
         property: "og:description",
         content: "Assets for the digital age. Real systems, no fluff.",

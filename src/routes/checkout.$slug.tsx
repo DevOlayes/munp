@@ -15,7 +15,7 @@ export const Route = createFileRoute("/checkout/$slug")({
   component: CheckoutPage,
   head: ({ loaderData }) => ({
     meta: [
-      { title: `Checkout — ${loaderData?.book.title ?? "Fortuna"}` },
+      { title: `Checkout — ${loaderData?.book.title ?? "EarnAiWay"}` },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -145,7 +145,7 @@ function OpayDemo({ onConfirm }: { onConfirm: () => void }) {
   };
 
   const rows: Array<[string, string]> = [
-    ["Account name", "FORTUNA DIGITAL"],
+    ["Account name", "EarnAiWay Digital"],
     ["Account number", "0000 0000 00"],
     ["Bank", "Opay"],
   ];

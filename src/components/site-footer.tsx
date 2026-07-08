@@ -16,9 +16,9 @@ export function SiteFooter() {
     }
     // Persist demo capture in localStorage until Cloud is enabled
     try {
-      const list = JSON.parse(window.localStorage.getItem("fortuna:newsletter") || "[]");
+      const list = JSON.parse(window.localStorage.getItem("earnaiway:newsletter") || "[]");
       list.push({ email: result.data, at: new Date().toISOString() });
-      window.localStorage.setItem("fortuna:newsletter", JSON.stringify(list));
+      window.localStorage.setItem("earnaiway:newsletter", JSON.stringify(list));
     } catch { /* noop */ }
     setEmail("");
     setState("ok");
@@ -30,7 +30,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
           <div>
             <div className="mb-6 font-display text-xl font-bold tracking-tight text-ink">
-              Fortuna<span className="text-accent">.</span>
+              EarnAiWay<span className="text-accent">.</span>
             </div>
             <p className="mb-8 max-w-[40ch] text-sm text-muted-foreground">
               Building the financial and intellectual infrastructure for the next generation of African
@@ -74,7 +74,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border pt-8 text-[10px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Fortuna Digital Publications</p>
+          <p>© {new Date().getFullYear()} EarnAiWay</p>
           <p>Built for the New Frontier</p>
         </div>
       </div>

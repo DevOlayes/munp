@@ -29,10 +29,10 @@ export const Route = createFileRoute("/book/$slug")({
   ),
   head: ({ loaderData, params }) => {
     const book = loaderData?.book;
-    if (!book) return { meta: [{ title: "Book — Fortuna" }] };
+    if (!book) return { meta: [{ title: "Book — EarnAiWay" }] };
     return {
       meta: [
-        { title: `${book.title} — Fortuna` },
+        { title: `${book.title} — EarnAiWay` },
         { name: "description", content: book.hook },
         { property: "og:title", content: book.title },
         { property: "og:description", content: book.hook },
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/book/$slug")({
             "@type": "Product",
             name: book.title,
             description: book.description,
-            brand: { "@type": "Brand", name: "Fortuna" },
+            brand: { "@type": "Brand", name: "EarnAiWay" },
             aggregateRating: {
               "@type": "AggregateRating",
               ratingValue: book.rating,

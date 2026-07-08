@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const Route = createFileRoute("/login")({
   component: LoginPage,
   head: () => ({
-    meta: [{ title: "Sign in — Fortuna" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Sign in — EarnAiWay" }, { name: "robots", content: "noindex" }],
   }),
 });
 

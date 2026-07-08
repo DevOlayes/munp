@@ -10,9 +10,9 @@ export interface Entitlement {
   source: "demo" | "manual" | "purchase";
 }
 
-const KEY = "fortuna:entitlements";
-const ADMIN_KEY = "fortuna:admin:session";
-const ADMIN_PASS_KEY = "fortuna:admin:pass";
+const KEY = "earnaiway:entitlements";
+const ADMIN_KEY = "earnaiway:admin:session";
+const ADMIN_PASS_KEY = "earnaiway:admin:pass";
 const DEFAULT_PASS = "admin"; // demo-only; replace with real auth when Cloud is on
 
 function read(): Entitlement[] {
@@ -39,7 +39,7 @@ export function hasEntitlement(bookSlug: string): boolean {
 
 export function generateAccessId(): string {
   const rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-  return `FRT-${rand}`;
+  return `EAI-${rand}`;
 }
 
 export function grantEntitlement(input: {
