@@ -597,11 +597,67 @@ function AnalyticsTab() {
           </tbody>
         </table>
       </div>
+
+      <CourseAnalytics />
     </div>
   );
 }
 
-// ---------------- Settings tab ----------------
+function CourseAnalytics() {
+  const [rows, setRows] = useState<Array<{ slug: string; title: string; s: CourseSummary }>>([]);
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const out = await Promise.all(
+        COURSES.map(async (c) => ({ slug: c.slug, title: c.title, s: await summariseCourse("guest", c.slug) })),
+      );
+      if (!cancel) setRows(out);
+    })();
+    return () => { cancel = true; };
+  }, []);
+
+  const fmtMs = (ms: number) => ms < 60000 ? `${Math.round(ms/1000)}s` : ms < 3600000 ? `${Math.round(ms/60000)}m` : `${(ms/3600000).toFixed(1)}h`;
+
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-lg font-semibold">Course analytics</h2>
+      <p className="mt-1 text-sm text-zinc-500">Coursera-style engagement: lessons, quiz scores and 30-day challenge check-offs. Local-first; syncs to Cloud once enabled.</p>
+      <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-800">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead className="bg-zinc-900/60 text-left text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            <tr>
+              <th className="px-3 py-2">Course</th>
+              <th className="px-3 py-2">Sessions</th>
+              <th className="px-3 py-2">Time</th>
+              <th className="px-3 py-2">Lessons done</th>
+              <th className="px-3 py-2">Quiz subs</th>
+              <th className="px-3 py-2">Avg score</th>
+              <th className="px-3 py-2">Challenge tasks</th>
+              <th className="px-3 py-2">Last active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ slug, title, s }) => (
+              <tr key={slug} className="border-t border-zinc-900">
+                <td className="px-3 py-2 text-zinc-200">{title}</td>
+                <td className="px-3 py-2 text-zinc-400">{s.sessions}</td>
+                <td className="px-3 py-2 text-zinc-400">{fmtMs(s.totalMs)}</td>
+                <td className="px-3 py-2 text-zinc-400">{s.lessonsCompleted}</td>
+                <td className="px-3 py-2 text-zinc-400">{s.quizSubmissions}</td>
+                <td className="px-3 py-2 text-zinc-400">{s.avgQuizScore != null ? `${s.avgQuizScore}%` : "—"}</td>
+                <td className="px-3 py-2 text-zinc-400">{s.challengeTasksDone}</td>
+                <td className="px-3 py-2 text-zinc-500">{s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleString() : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 function SettingsTab() {
   const [pass, setPass] = useState("");
   const [saved, setSaved] = useState(false);
