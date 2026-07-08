@@ -1,61 +1,36 @@
-## Goal
+# Build the "Quiet Money" Course
 
-Replace the PDF-reader format with a Coursera-style learning experience: courses broken into modules and lessons, quizzes between modules (auto-graded, answers stored server-side), and a 30-day challenge learners check off as they go. Learner progress, quiz scores, and challenge completions are saved to Lovable Cloud (per user, cross-device). We build the full engine now and write **one complete course — The AI Income Blueprint** — as the proven template, then replicate for the other 5 in follow-ups. Cartoon illustrations are AI-generated and placed throughout.
-
-No more "Nigeria/Nigerian-friendly" copy anywhere — price alone signals the market (per prior instruction).
+Reuse the existing course engine (routes, quizzes, 30-day challenge, progress tracking, admin analytics) — no engine changes needed. This is purely new content + illustrations + registration, matching the exact `Course` shape already proven by "The AI Income Blueprint".
 
 ## What gets built
 
-### 1. Enable Lovable Cloud + auth
-- Turn on Cloud (database, auth, server functions).
-- Login tied to purchase: keep the existing Access-ID flow, but back it with real accounts (email + Access ID). Email/password + Google sign-in as defaults.
-- Tables (all with RLS + GRANTs):
-  - `courses`, `modules`, `lessons`, `quiz_questions` (with correct answers, readable only via a server function that grades — never expose answers to the client), `challenge_tasks`.
-  - `enrollments` (user ↔ course, from purchase/Access ID).
-  - `lesson_progress`, `quiz_attempts` (score, answers, passed), `challenge_progress` (task checked off + timestamp).
-- Course content itself lives in code as structured data first (like `books.ts`) and is seeded into Cloud via migration, so it's version-controlled and editable.
+### 1. Finance-themed illustrations
+Generate a reusable cartoon illustration set in `src/assets/course/` in the same style as the existing AI illustrations, e.g.:
+- `illo-quiet-start.jpg` — quiet vs loud money concept
+- `illo-inflation.jpg` — naira inflation / eroding purchasing power
+- `illo-allocation.jpg` — asset allocation / boring portfolio
+- `illo-hedging.jpg` — inflation hedging without crypto roulette
+- `illo-structure.jpg` — income structure & tax
+- `illo-discipline.jpg` — the 30-day discipline challenge
 
-### 2. Course data model (in code, mirrors Coursera)
-```text
-Course
- └─ Module (e.g. "Module 1: Foundations of AI Income")
-     ├─ Lesson (rich text + cartoon illustrations + key takeaways)
-     ├─ Lesson ...
-     └─ Quiz (3–6 questions, multiple choice, pass mark e.g. 70%)
-Course
- └─ 30-Day Challenge (list of engaging, checkable tasks — not micro-steps)
-```
-New file `src/data/courses/ai-income-blueprint.ts` holds the full written course: modules, lessons (in-depth researched content), quiz questions + answers, and the 30-day challenge tasks.
+### 2. Course content — `src/data/courses/quiet-money.ts`
+`slug: "quiet-money"` (matches the book so the product page links straight in), level "Beginner". Full authored content mirroring the book's themes:
 
-### 3. Course reader UI (replaces PDF reader for courses)
-- New route `src/routes/learn.$slug.tsx` (course home: module list, progress ring, resume button).
-- New route `src/routes/learn.$slug.$lessonId.tsx` (lesson view: sidebar module/lesson nav like Coursera, lesson body with cartoon images, "Mark complete & continue", prev/next).
-- Quiz view: answer questions → submit → server grades → show score, correct/incorrect, retry if failed; passing unlocks next module.
-- Challenge view: 30 tasks as an engaging checklist; learner clicks "I've done this" per task; progress bar + completion celebration.
-- Carry over the reader's tracking concepts (session time, section views, completions) into course analytics events written to Cloud.
+- **Module 1 · Loud Money vs Quiet Money** — mindset, income vs wealth, why visibility costs you. 2–3 lessons + quiz.
+- **Module 2 · The Inflation Problem** — how naira/emerging-market inflation erodes savings, real vs nominal returns. 2–3 lessons + quiz.
+- **Module 3 · Hedging Without Roulette** — inflation hedges (dollar assets, treasury bills, index funds, real assets) without crypto gambling. 2–3 lessons + quiz.
+- **Module 4 · The Boring Portfolio** — one-decision allocation for ₦500k–₦50m, rebalancing, automation. 2–3 lessons + quiz.
+- **Module 5 · Structure & Keep It** — income structuring so tax/lifestyle don't gut wealth, low-visibility asset structures. 2–3 lessons + quiz.
 
-### 4. Tracking / data collection (moved from PDF reader)
-Reuse the analytics intent from `src/lib/reader/analytics.ts`, but write to Cloud instead of idb:
-- Events: `lesson_view`, `lesson_complete`, `module_complete`, `quiz_submit` (with score), `challenge_task_done`, `session_start/end`.
-- Admin dashboard gains a course-analytics panel (enrollments, completion %, avg quiz scores, challenge completion) reading these via a server function.
+Each lesson: rich `blocks` (heading/paragraph/list/callout/image/quote) + banner + 3 takeaways. Each quiz: 3–5 MCQs with server-style `answer` index + explanations, `passMark: 70`.
 
-### 5. Cartoon illustrations
-- Generate a reusable set of cartoon illustrations (male + female characters, concept scenes, step visuals) via image generation, stored in `src/assets/course/`.
-- Placed as lesson banners and inline concept art to make learning fun, not text-heavy.
+- **30-day challenge** — "The Quiet Money 30" with day-range tasks (audit spending, open a dollar/T-bill account, set an auto-transfer, build the one-decision portfolio, rebalance rule, etc.).
 
-### 6. Wiring & cleanup
-- Book/product pages point their CTA to `/learn/$slug` (course) instead of `/read/$bookId` once a course exists for that slug.
-- Keep the old PDF reader route in place for now (harmless); course flow becomes the primary experience.
-- Update catalog/library so an enrolled learner resumes the course.
+### 3. Registration — `src/data/courses/index.ts`
+Import `quietMoney` and add it to the `COURSES` array so `/learn/quiet-money`, its lessons, quizzes, and challenge all resolve automatically, and the book page's "Preview course" button + library progress light up.
 
-## Scope for this pass
-- Full engine (all routes, Cloud tables, quizzes+grading, challenge, tracking, admin analytics).
-- One fully written course: **The AI Income Blueprint** (all modules, lessons, quizzes with answers, 30-day challenge) + its cartoon image set.
-- Other 5 courses: schema + seed placeholders ready; full content written in follow-up passes.
+## Out of scope
+No engine, route, quiz-grading, or tracking changes. Progress stays local-first (same as AI Income Blueprint) until Cloud is enabled. The other 4 courses remain follow-ups.
 
-## Technical notes
-- Quiz answers never sent to the client; grading happens in a `createServerFn` that compares submitted answers against `quiz_questions` and records the attempt.
-- Course listing/lesson bodies are public-readable (anon SELECT policy) for SEO; progress/attempts are user-scoped via `requireSupabaseAuth` and RLS on `auth.uid()`.
-- Content seeded through a migration from the code data files for reproducibility.
-
-Confirm and I'll start with enabling Cloud, the schema, and the AI Income Blueprint course.
+## Verification
+Typecheck, then load `/learn/quiet-money` in the preview to confirm modules, a lesson with illustrations, a quiz grading run, and the challenge checklist all render.
