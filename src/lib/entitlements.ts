@@ -45,6 +45,7 @@ export function generateAccessId(): string {
 export function grantEntitlement(input: {
   bookSlug: string;
   email?: string;
+  accessId?: string;
   source?: Entitlement["source"];
 }): Entitlement {
   const list = read();
@@ -53,7 +54,7 @@ export function grantEntitlement(input: {
   const ent: Entitlement = {
     bookSlug: input.bookSlug,
     email: input.email,
-    accessId: generateAccessId(),
+    accessId: input.accessId ?? generateAccessId(),
     grantedAt: Date.now(),
     source: input.source ?? "demo",
   };
