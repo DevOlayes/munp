@@ -136,3 +136,91 @@ export const verifyFlutterwavePayment = createServerFn({ method: "POST" })
 
     return { verified: true as const, slug: data.slug };
   });
+
+/**
+ * Timing-safe check of the admin dashboard passphrase against the
+ * ADMIN_DASHBOARD_PASSPHRASE secret. Both sides are hashed first so
+ * length differences don't throw or leak.
+ */
+function adminPassphraseValid(input: string): boolean {
+  const expected = process.env.ADMIN_DASHBOARD_PASSPHRASE;
+  if (!expected) return false;
+  const a = createHash("sha256").update(input, "utf8").digest();
+  const b = createHash("sha256").update(expected, "utf8").digest();
+  return timingSafeEqual(a, b);
+}
+
+export interface FlwTransactionRow {
+  id: number;
+  txRef: string;
+  amount: number;
+  currency: string;
+  status: string;
+  customerName: string;
+  customerEmail: string;
+  createdAt: string;
+  paymentType?: string;
+}
+
+/**
+ * Admin-only: list recent Flutterwave transactions straight from the
+ * Flutterwave API. Gated server-side by the admin dashboard passphrase so the
+ * customer data is never exposed to unauthenticated callers.
+ */
+export const listFlutterwaveTransactions = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z
+      .object({
+        passphrase: z.string().min(1),
+        page: z.number().int().min(1).max(100).optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    if (!adminPassphraseValid(data.passphrase)) {
+      return { ok: false as const, reason: "Unauthorized" };
+    }
+
+    const secret = process.env.FLUTTERWAVE_SECRET_KEY;
+    if (!secret) throw new Error("FLUTTERWAVE_SECRET_KEY is not configured");
+
+    const page = data.page ?? 1;
+    const res = await fetch(`${FLW_BASE}/transactions?page=${page}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+
+    const body = (await res.json()) as {
+      status?: string;
+      message?: string;
+      data?: Array<{
+        id: number;
+        tx_ref: string;
+        amount: number;
+        currency: string;
+        status: string;
+        payment_type?: string;
+        created_at: string;
+        customer?: { name?: string; email?: string };
+      }>;
+    };
+
+    if (!res.ok || body.status !== "success" || !Array.isArray(body.data)) {
+      console.error(`Flutterwave list transactions failed [${res.status}]:`, body);
+      return { ok: false as const, reason: body.message || "Could not load transactions" };
+    }
+
+    const rows: FlwTransactionRow[] = body.data.map((t) => ({
+      id: t.id,
+      txRef: t.tx_ref,
+      amount: Number(t.amount) || 0,
+      currency: t.currency,
+      status: t.status,
+      paymentType: t.payment_type,
+      customerName: t.customer?.name || "—",
+      customerEmail: t.customer?.email || "—",
+      createdAt: t.created_at,
+    }));
+
+    return { ok: true as const, rows, page };
+  });
+
