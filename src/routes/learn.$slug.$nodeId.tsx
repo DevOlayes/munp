@@ -111,7 +111,11 @@ function ViewerPage() {
       void logCourseEvent(USER_ID, slug, "quiz_open", { id: node.quiz.id });
     }
     window.scrollTo(0, 0);
-  }, [slug, nodeId, isChallenge, node]);
+    // Depend only on the id — `node`/`isChallenge` are derived fresh each
+    // render, so including them would re-run this effect every render and
+    // instantly close the Contents drawer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug, nodeId]);
 
   const persist = useCallback(async (updater: (p: CourseProgress) => CourseProgress) => {
     setProgress((cur) => {
