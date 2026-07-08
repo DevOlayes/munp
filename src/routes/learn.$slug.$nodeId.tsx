@@ -243,6 +243,13 @@ function Paywall({ course, slug }: { course: Course; slug: string }) {
             Back to course overview
           </Link>
         </div>
+        <p className="mt-5 text-sm text-muted-foreground">
+          Already bought it?{" "}
+          <Link to="/login" className="font-semibold text-accent hover:underline">
+            Enter your access code
+          </Link>{" "}
+          to unlock on this device.
+        </p>
       </div>
     </div>
   );
