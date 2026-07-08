@@ -27,6 +27,9 @@ function amountCoversPrice(
   if (cfg.currency !== txCurrency) return false; // unknown/unsupported currency
   const expected = amountFor(cfg, priceNgn, priceUsd);
   return Number(txAmount) >= expected * 0.99;
+}
+
+
 
 
 
