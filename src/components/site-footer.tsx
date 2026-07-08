@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { z } from "zod";
+import { BrandLogo } from "@/components/brand-logo";
 
 const emailSchema = z.string().trim().email().max(255);
 
