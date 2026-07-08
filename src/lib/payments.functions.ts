@@ -37,7 +37,7 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
     z
       .object({
         slug: z.string().min(1),
-        email: z.string().email().optional(),
+        email: z.string().email(),
         name: z.string().max(120).optional(),
       })
       .parse(input),
@@ -49,9 +49,11 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
     const book = getBookBySlug(data.slug);
     if (!book) throw new Error("Unknown product");
 
-    const currency = detectCurrency();
-    const amount = currency === "NGN" ? book.priceNgn : book.priceUsd;
-    const txRef = `EAI-${data.slug}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const locale = detectLocale();
+    const amount = amountFor(locale, book.priceNgn, book.priceUsd);
+    // The tx_ref doubles as the buyer's access code so it can be re-verified
+    // statelessly against Flutterwave later (verify_by_reference).
+    const accessCode = generateAccessCode();
 
     const redirectUrl = `${siteOrigin()}/checkout/${data.slug}/verify`;
 
@@ -62,13 +64,13 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        tx_ref: txRef,
+        tx_ref: accessCode,
         amount,
-        currency,
+        currency: locale.currency,
         redirect_url: redirectUrl,
-        payment_options: currency === "NGN" ? "card,banktransfer,ussd,opay" : "card",
+        payment_options: locale.methods,
         customer: {
-          email: data.email || "guest@earnaiway.com",
+          email: data.email,
           name: data.name || "EarnAiWay Customer",
         },
         customizations: {
@@ -90,7 +92,7 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
       throw new Error(body.message || "Could not start payment. Please try again.");
     }
 
-    return { link: body.data.link, txRef };
+    return { link: body.data.link, accessCode };
   });
 
 /**
