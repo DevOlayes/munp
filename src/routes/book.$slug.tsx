@@ -143,7 +143,7 @@ function BookPage() {
                 params={{ slug: book.slug }}
                 className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/25 hover:bg-accent/90"
               >
-                Get instant access
+                Buy now — {price.price}
               </Link>
               {hasCourse(book.slug) ? (
                 <Link
