@@ -35,13 +35,14 @@ export function SiteHeader() {
             My Library
           </Link>
           <a
-            href="https://chat.whatsapp.com/your-community-link"
+            href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground shadow-sm shadow-accent/30 hover:bg-accent/90"
           >
             Join Community
           </a>
+
         </div>
 
         {/* Mobile burger */}
@@ -83,7 +84,7 @@ export function SiteHeader() {
               ))}
             </nav>
             <a
-              href="https://chat.whatsapp.com/your-community-link"
+              href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
@@ -91,6 +92,7 @@ export function SiteHeader() {
             >
               Join Community
             </a>
+
           </div>
         </div>
       )}
