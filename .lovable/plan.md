@@ -1,41 +1,39 @@
-## Goal
-Rework the catalog cards so they are fully responsive, instantly understandable, use "modules" instead of "chapters", and present clearly cheaper prices (₦13,500–₦26,000) with a bold, marketable ~41%-off treatment.
+# Goal
+Make the courses genuinely affordable for the average Nigerian, keep the enticing ~41%-off treatment, add a friendly hero illustration, and optimize the homepage so a first-time visitor instantly knows what to do.
 
-## 1. Pricing rework (`src/data/books.ts`)
-Every book's **final (displayed) price** lands between ₦13,500 (lowest) and ₦26,000 (highest), and each original price is set so the discount reads **41% off** (`original = round(final / 0.59)` up to a clean figure).
+## 1. Cheaper pricing (`src/data/books.ts`)
+Re-price all 6 books into the **₦5,500 (lowest) → ₦12,500 (highest)** range. Each original price is set to `round(final / 0.59)` so the discount still reads **~41% off** (percent stays derived at render time — no hardcoded number).
 
-Proposed final NGN prices (spread across the 6 books), with matching USD (~₦1,450/$):
-
-| Book | Final ₦ | Original ₦ (≈41% off) | Final $ | Original $ |
+| Book | Final ₦ | Original ₦ | Final $ | Original $ |
 |---|---|---|---|---|
-| The Naira Compound | 13,500 | 22,900 | 9 | 15 |
-| Quiet Money | 15,900 | 26,900 | 11 | 19 |
-| The AI Income Blueprint | 18,500 | 31,400 | 13 | 22 |
-| AI Agency in 30 Days | 21,500 | 36,400 | 15 | 25 |
-| Prompt to Profit | 23,900 | 40,500 | 16 | 27 |
-| Cashflow OS | 26,000 | 44,000 | 18 | 30 |
+| The Naira Compound | 5,500 | 9,400 | 4 | 7 |
+| Quiet Money | 7,500 | 12,700 | 5 | 9 |
+| The AI Income Blueprint | 8,900 | 15,100 | 6 | 10 |
+| AI Agency in 30 Days | 9,900 | 16,800 | 7 | 12 |
+| Prompt to Profit | 11,500 | 19,500 | 8 | 14 |
+| Cashflow OS | 12,500 | 21,200 | 9 | 15 |
 
-The discount % is still computed at render time from price vs original (no hardcoded "41"), so the badge stays accurate. Prices end in clean, enticing figures rather than always `…99`.
+Only the four price fields per book change. Cards, detail page, and checkout all read these values and derive the % via `formatWithDiscount()`, so they update automatically — no other pricing edits needed.
 
-## 2. Card redesign (`src/components/book-card.tsx`)
-Keep the Indigo Scholar look but make it clearer and responsive:
+## 2. Hero illustration
+Generate one flat, Indigo-Scholar-styled illustration (indigo #4f46e5 / soft #e0e7ff, cream background, no generic purple-on-white) of a person learning AI/income skills — e.g. a person at a laptop with subtle AI/coin/graph motifs. Save to `src/assets`, register via Lovable Assets, and place it beside the "Level up your income skills" headline.
 
-- **Responsive grid & sizing**: card scales cleanly from 1-col mobile → 2-col tablet → 3-col desktop; use `min-w-0`, `truncate`/`line-clamp`, and fluid padding (`p-5 sm:p-6`) so nothing clips or overflows on small screens. Metadata row wraps safely.
-- **Clearer hierarchy** so a glance explains the product: topic + level chips on the banner (kept), title, one-line subtitle, then a compact meta row.
-- **Wording**: "chapters" → **"modules"** everywhere it appears (also update the `bookMeta` field name/label). Keep read time + quizzes.
-- **Marketable discount block**: prominent price treatment — large current price, struck-through original beside/under it, and a bold high-contrast **"41% OFF"** badge (accent-filled pill, not a faint tag) plus a small "Limited offer" style cue so it feels enticing. Ensure it stays readable on mobile.
-- Clear CTA button ("Start learning" / keep "View course" — will confirm label in build) that is full-width on mobile.
+- Restructure the hero into a two-column layout on desktop (`lg:grid-cols-2`): copy + CTAs on the left, illustration on the right. Stacks cleanly on mobile (illustration below copy, or hidden on the smallest screens to keep the CTA above the fold).
+- Illustration is decorative — lazy-loaded, proper `alt`, `min-w-0` safe.
 
-## 3. Propagate wording + discount styling to other pricing surfaces
-Apply the same clearer "X% OFF" discount presentation and "modules" wording where they appear:
-- `src/routes/book.$slug.tsx` (detail page price + chapters→modules references)
-- `src/routes/checkout.$slug.tsx` (price display)
-- `src/components/book-cover.tsx` if it shows page/chapter meta
+## 3. Homepage conversion optimization (`src/routes/index.tsx`)
+Focus: **make the next action obvious** so organic/ad traffic converts.
+
+- **Sharper value proposition**: tighten the sub-headline to instantly say what this is and who it's for — affordable, project-based AI & money courses for Nigerians who want to grow real income. Keep the oversized Space Grotesk headline with the indigo italic accent word.
+- **One clear primary CTA above the fold**: "Browse the catalog" becomes the dominant indigo button (hard-shadow hover) that jumps to the catalog; "My Library" stays as the secondary/ghost action for returning buyers. Reduce competing visual weight so the primary path is unmistakable.
+- **Micro trust cue under the CTA**: a small line like "Instant access · Read online · Nigerian-friendly pricing" so cold visitors feel safe clicking.
+- Keep the existing `StatBand` (social proof) right after the hero; verify spacing/responsiveness after the new two-column hero.
+- Re-check the new-release badge and CTA stacking on the 761px mobile-ish width the user is viewing.
 
 ## Technical notes
-- Only `originalNgn/priceNgn/originalUsd/priceUsd` values change in `books.ts`; no schema/type changes needed.
-- Discount percent stays derived in `formatWithDiscount()` — no magic numbers.
-- Pure frontend/data-copy change; no backend, no currency-detection change (Naira in NG, USD abroad stays).
+- Pricing: edit only `priceNgn / priceUsd / originalNgn / originalUsd` in `books.ts`. Percent stays derived; ~41% badge stays accurate.
+- Illustration: create image, upload with `lovable-assets`, import the `.asset.json` `url` in the hero.
+- All hero/homepage work is presentation-only (JSX + Tailwind); no backend, no currency-detection change (NGN in Nigeria, USD abroad stays).
 
 ## Out of scope
-Real payments, live counters, backend changes.
+Real payments, live counters, backend changes, card layout redesign (user is happy with current card sectioning + CTA).
