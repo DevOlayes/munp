@@ -1,0 +1,167 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { getBookBySlug } from "@/data/books";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { verifyFlutterwavePayment } from "@/lib/payments.functions";
+import { grantEntitlement, type Entitlement } from "@/lib/entitlements";
+
+interface VerifySearch {
+  status?: string;
+  tx_ref?: string;
+  transaction_id?: string;
+}
+
+export const Route = createFileRoute("/checkout/$slug/verify")({
+  loader: ({ params }) => {
+    const book = getBookBySlug(params.slug);
+    if (!book) throw notFound();
+    return { book };
+  },
+  validateSearch: (search: Record<string, unknown>): VerifySearch => ({
+    status: typeof search.status === "string" ? search.status : undefined,
+    tx_ref: typeof search.tx_ref === "string" ? search.tx_ref : undefined,
+    transaction_id:
+      typeof search.transaction_id === "string" ? search.transaction_id : undefined,
+  }),
+  component: VerifyPage,
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: `Confirming payment — ${loaderData?.book.title ?? "EarnAiWay"}` },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+});
+
+type State =
+  | { phase: "verifying" }
+  | { phase: "success"; entitlement: Entitlement }
+  | { phase: "failed"; reason: string };
+
+function VerifyPage() {
+  const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
+  const search = Route.useSearch();
+  const [state, setState] = useState<State>({ phase: "verifying" });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function run() {
+      if (search.status === "cancelled") {
+        if (!cancelled) setState({ phase: "failed", reason: "Payment was cancelled." });
+        return;
+      }
+      if (!search.transaction_id) {
+        if (!cancelled) setState({ phase: "failed", reason: "Missing transaction reference." });
+        return;
+      }
+      try {
+        const result = await verifyFlutterwavePayment({
+          data: { slug: book.slug, transactionId: search.transaction_id },
+        });
+        if (cancelled) return;
+        if (result.verified) {
+          const ent = grantEntitlement({ bookSlug: book.slug, source: "purchase" });
+          setState({ phase: "success", entitlement: ent });
+        } else {
+          setState({ phase: "failed", reason: result.reason || "Payment could not be verified." });
+        }
+      } catch {
+        if (!cancelled) setState({ phase: "failed", reason: "We couldn't verify your payment." });
+      }
+    }
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [book.slug, search.status, search.transaction_id]);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
+        {state.phase === "verifying" && (
+          <div className="rounded-2xl border border-border bg-card p-6 text-center sm:p-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Please wait
+            </p>
+            <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Confirming your payment…
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              This only takes a moment. Don't close this page.
+            </p>
+          </div>
+        )}
+
+        {state.phase === "success" && (
+          <div className="rounded-2xl border border-accent/30 bg-accent-soft/60 p-6 sm:p-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+              Payment confirmed
+            </p>
+            <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              You're in. Start reading.
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Your access to <em>{book.title}</em> is now unlocked. Keep your Access ID safe — you
+              can use it to restore access later.
+            </p>
+            <div className="mt-6 rounded-xl border border-border bg-card p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Your Access ID
+              </p>
+              <p className="mt-1 font-mono text-xl font-bold tracking-wider text-accent">
+                {state.entitlement.accessId}
+              </p>
+            </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/read/$bookId"
+                params={{ bookId: book.slug }}
+                className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent px-6 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
+              >
+                Open reader →
+              </Link>
+              <Link
+                to="/library"
+                className="flex h-12 flex-1 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-semibold text-ink hover:bg-secondary"
+              >
+                Go to library
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {state.phase === "failed" && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 sm:p-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-destructive">
+              Payment not completed
+            </p>
+            <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              We couldn't confirm your payment
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">{state.reason}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/checkout/$slug"
+                params={{ slug: book.slug }}
+                className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent px-6 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
+              >
+                Try again
+              </Link>
+              <Link
+                to="/book/$slug"
+                params={{ slug: book.slug }}
+                className="flex h-12 flex-1 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-semibold text-ink hover:bg-secondary"
+              >
+                Back to book
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
