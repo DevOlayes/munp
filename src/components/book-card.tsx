@@ -41,7 +41,7 @@ export function BookCard({ book }: { book: Book }) {
       {/* Illustration banner */}
       <div className="relative aspect-[16/10] overflow-hidden bg-accent-soft">
         <img
-          src={TOPIC_ART[book.category]}
+          src={book.coverImage ?? TOPIC_ART[book.category]}
           alt={`${book.title} illustration`}
           loading="lazy"
           width={1024}
