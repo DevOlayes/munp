@@ -70,6 +70,12 @@ function ViewerPage() {
   const navigate = useNavigate();
   const [progress, setProgress] = useState<CourseProgress | null>(null);
   const [navOpen, setNavOpen] = useState(false);
+  const [entitled, setEntitled] = useState(false);
+
+  const freeSampleId = course.modules[0]?.lessons[0]?.id;
+  useEffect(() => {
+    setEntitled(hasEntitlement(slug));
+  }, [slug]);
 
   const nodes = useMemo(() => courseNodes(course), [course]);
   const isChallenge = nodeId === CHALLENGE;
