@@ -7,10 +7,13 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { CurrencyProvider, type Currency } from "@/lib/currency";
 import { getDetectedCurrency } from "@/lib/geo.functions";
+import { applyBrandTheme } from "@/lib/brand-theme";
+
 
 function NotFoundComponent() {
   return (
@@ -140,6 +143,13 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { currency } = Route.useLoaderData();
+
+  // Apply any admin-tuned brand theme (colours / font / full-stop) on load.
+  useEffect(() => {
+    applyBrandTheme();
+  }, []);
+
+
 
   return (
     <QueryClientProvider client={queryClient}>

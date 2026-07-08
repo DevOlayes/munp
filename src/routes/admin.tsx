@@ -14,6 +14,16 @@ import {
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 import type { BookManifest, TocChapter } from "@/lib/reader/manifest";
+import {
+  BRAND_FONTS,
+  DEFAULT_BRAND_THEME,
+  applyBrandTheme,
+  loadBrandTheme,
+  resetBrandTheme,
+  saveBrandTheme,
+  type BrandTheme,
+} from "@/lib/brand-theme";
+
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -587,35 +597,146 @@ function SettingsTab() {
   const [pass, setPass] = useState("");
   const [saved, setSaved] = useState(false);
   return (
-    <div>
-      <h2 className="text-lg font-semibold">Settings</h2>
-      <p className="mt-1 text-sm text-zinc-500">Admin passphrase, payment details, community link. Demo only — replace with Cloud config when ready.</p>
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-lg font-semibold">Brand</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Tune the logo colours, font and full-stop accent — no code needed. Changes apply live and
+          persist on this device.
+        </p>
+        <BrandSettings />
+      </div>
 
-      <div className="mt-6 max-w-md rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-        <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">New admin passphrase</label>
-        <div className="mt-2 flex gap-2">
-          <input
-            type="password"
-            value={pass}
-            onChange={(e) => setPass(e.target.value)}
-            className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
-          />
-          <button
-            onClick={async () => {
-              if (!pass.trim()) return;
-              const { setAdminPass } = await import("@/lib/entitlements");
-              setAdminPass(pass.trim());
-              setPass("");
-              setSaved(true);
-              setTimeout(() => setSaved(false), 1500);
-            }}
-            className="rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
-          >
-            {saved ? "Saved ✓" : "Save"}
-          </button>
+      <div>
+        <h2 className="text-lg font-semibold">Security</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Admin passphrase. Demo only — replace with Cloud config when ready.
+        </p>
+        <div className="mt-4 max-w-md rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+          <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">New admin passphrase</label>
+          <div className="mt-2 flex gap-2">
+            <input
+              type="password"
+              value={pass}
+              onChange={(e) => setPass(e.target.value)}
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
+            />
+            <button
+              onClick={async () => {
+                if (!pass.trim()) return;
+                const { setAdminPass } = await import("@/lib/entitlements");
+                setAdminPass(pass.trim());
+                setPass("");
+                setSaved(true);
+                setTimeout(() => setSaved(false), 1500);
+              }}
+              className="rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
+            >
+              {saved ? "Saved ✓" : "Save"}
+            </button>
+          </div>
+          <p className="mt-2 text-[10px] text-zinc-600">Default: <code>admin</code>. Stored in localStorage; this is demo gating only.</p>
         </div>
-        <p className="mt-2 text-[10px] text-zinc-600">Default: <code>admin</code>. Stored in localStorage; this is demo gating only.</p>
       </div>
     </div>
   );
 }
+
+function BrandSettings() {
+  const [theme, setTheme] = useState<BrandTheme>(DEFAULT_BRAND_THEME);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setTheme(loadBrandTheme());
+  }, []);
+
+  // Live-preview every change immediately.
+  const patch = (p: Partial<BrandTheme>) => {
+    const next = { ...theme, ...p };
+    setTheme(next);
+    applyBrandTheme(next);
+  };
+
+  const colorFields: Array<{ key: keyof BrandTheme; label: string; hint: string }> = [
+    { key: "accent", label: "Accent (indigo)", hint: "Pebble badge + buttons" },
+    { key: "ink", label: "Wordmark ink", hint: "Earn / Way lettering" },
+    { key: "dot", label: "Full-stop accent", hint: "The trailing dot" },
+  ];
+
+  return (
+    <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_auto]">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {colorFields.map((f) => (
+            <div key={String(f.key)}>
+              <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">{f.label}</label>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="color"
+                  value={theme[f.key]}
+                  onChange={(e) => patch({ [f.key]: e.target.value } as Partial<BrandTheme>)}
+                  className="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-zinc-800 bg-zinc-950"
+                  aria-label={f.label}
+                />
+                <input
+                  type="text"
+                  value={theme[f.key]}
+                  onChange={(e) => patch({ [f.key]: e.target.value } as Partial<BrandTheme>)}
+                  className="w-full min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-2 font-mono text-xs text-zinc-100"
+                />
+              </div>
+              <p className="mt-1 text-[10px] text-zinc-600">{f.hint}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4">
+          <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">Logo font</label>
+          <select
+            value={theme.font}
+            onChange={(e) => patch({ font: e.target.value })}
+            className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
+          >
+            {BRAND_FONTS.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            onClick={() => {
+              saveBrandTheme(theme);
+              setSaved(true);
+              setTimeout(() => setSaved(false), 1500);
+            }}
+            className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-zinc-950"
+          >
+            {saved ? "Saved ✓" : "Save brand"}
+          </button>
+          <button
+            onClick={() => {
+              resetBrandTheme();
+              setTheme(DEFAULT_BRAND_THEME);
+            }}
+            className="rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800"
+          >
+            Reset to default
+          </button>
+        </div>
+        <p className="mt-2 text-[10px] text-zinc-600">Stored locally. Wire to Cloud to share across devices.</p>
+      </div>
+
+      {/* Live preview */}
+      <div className="grid min-w-[220px] gap-3">
+        <div className="grid place-items-center rounded-xl border border-zinc-800 bg-white p-6">
+          <BrandLogo variant="full" className="text-[1.6rem]" />
+        </div>
+        <div className="grid place-items-center rounded-xl border border-zinc-800 bg-zinc-950 p-6">
+          <BrandLogo variant="full" tone="inverse" className="text-[1.6rem]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+

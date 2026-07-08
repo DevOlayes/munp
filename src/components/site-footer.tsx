@@ -31,7 +31,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
           <div>
             <div className="mb-6">
-              <BrandLogo variant="full" className="text-[1.5rem]" />
+              <BrandLogo variant="full" className="text-[1.35rem] sm:text-[1.5rem]" />
             </div>
             <p className="mb-8 max-w-[40ch] text-sm text-muted-foreground">
               Building the financial and intellectual infrastructure for the next generation of African
