@@ -114,9 +114,17 @@ function BookPage() {
 
             <div className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-sm">
               <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Lifetime access</div>
-              <div className="flex items-end gap-3">
-                <p className="font-display text-4xl font-bold text-ink">{format(book.priceNgn, book.priceUsd)}</p>
+              <div className="flex flex-wrap items-end gap-3">
+                <p className="font-display text-4xl font-bold text-ink">{price.price}</p>
+                {price.original && (
+                  <p className="pb-1.5 text-lg font-semibold text-muted-foreground line-through">{price.original}</p>
+                )}
                 <p className="pb-1.5 text-sm text-muted-foreground">one-time</p>
+                {price.percent > 0 && (
+                  <span className="mb-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
+                    Save {price.percent}%
+                  </span>
+                )}
               </div>
               <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
                 {["Read instantly in protected reader", "Lifetime updates included", "Unique Access ID emailed after purchase"].map((b) => (
