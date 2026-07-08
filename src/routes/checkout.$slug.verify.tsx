@@ -42,6 +42,7 @@ function VerifyPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
   const search = Route.useSearch();
   const [state, setState] = useState<State>({ phase: "verifying" });
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
