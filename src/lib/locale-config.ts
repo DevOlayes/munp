@@ -41,7 +41,7 @@ export const CURRENCIES: Record<CurrencyCode, LocaleConfig> = {
     currency: "NGN",
     symbol: "₦",
     rate: 1550,
-    methods: "card,banktransfer,ussd,opay",
+    methods: "banktransfer,card,ussd,opay",
     intlLocale: "en-NG",
   },
   GHS: {
