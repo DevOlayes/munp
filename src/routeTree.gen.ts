@@ -20,6 +20,7 @@ import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 import { Route as LearnSlugIndexRouteImport } from './routes/learn.$slug.index'
 import { Route as LearnSlugNodeIdRouteImport } from './routes/learn.$slug.$nodeId'
+import { Route as ApiPublicFlutterwaveWebhookRouteImport } from './routes/api/public/flutterwave-webhook'
 
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
@@ -76,6 +77,12 @@ const LearnSlugNodeIdRoute = LearnSlugNodeIdRouteImport.update({
   path: '/$nodeId',
   getParentRoute: () => LearnSlugRoute,
 } as any)
+const ApiPublicFlutterwaveWebhookRoute =
+  ApiPublicFlutterwaveWebhookRouteImport.update({
+    id: '/api/public/flutterwave-webhook',
+    path: '/api/public/flutterwave-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
@@ -99,6 +107,7 @@ export interface FileRoutesByTo {
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug': typeof LearnSlugIndexRoute
 }
@@ -113,6 +122,7 @@ export interface FileRoutesById {
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
   '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/book/$slug'
     | '/checkout/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug'
   id:
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/api/public/flutterwave-webhook'
     | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesById: FileRoutesById
@@ -167,6 +180,7 @@ export interface RootRouteChildren {
   CheckoutSlugRoute: typeof CheckoutSlugRoute
   LearnSlugRoute: typeof LearnSlugRouteWithChildren
   ReadBookIdRoute: typeof ReadBookIdRoute
+  ApiPublicFlutterwaveWebhookRoute: typeof ApiPublicFlutterwaveWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -248,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnSlugNodeIdRouteImport
       parentRoute: typeof LearnSlugRoute
     }
+    '/api/public/flutterwave-webhook': {
+      id: '/api/public/flutterwave-webhook'
+      path: '/api/public/flutterwave-webhook'
+      fullPath: '/api/public/flutterwave-webhook'
+      preLoaderRoute: typeof ApiPublicFlutterwaveWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -275,6 +296,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutSlugRoute: CheckoutSlugRoute,
   LearnSlugRoute: LearnSlugRouteWithChildren,
   ReadBookIdRoute: ReadBookIdRoute,
+  ApiPublicFlutterwaveWebhookRoute: ApiPublicFlutterwaveWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
