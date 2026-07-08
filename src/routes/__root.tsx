@@ -91,8 +91,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "EarnAiWay — AI & Money E-books for the Digital Operator" },
       { name: "description", content: "Profit Blueprint Hub is an e-commerce website selling money-making and AI e-books." },
       { name: "twitter:description", content: "Profit Blueprint Hub is an e-commerce website selling money-making and AI e-books." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3e1953c5-9389-4e06-8565-7c0a8fd605cc/id-preview-b2669b8b--222a4680-2b95-40ab-a861-abbac07b1b58.lovable.app-1778891923113.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3e1953c5-9389-4e06-8565-7c0a8fd605cc/id-preview-b2669b8b--222a4680-2b95-40ab-a861-abbac07b1b58.lovable.app-1778891923113.png" },
+      { property: "og:image", content: "https://earnaiway.com/og-cover.png" },
+      { name: "twitter:image", content: "https://earnaiway.com/og-cover.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
