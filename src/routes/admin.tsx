@@ -23,6 +23,15 @@ import {
   saveBrandTheme,
   type BrandTheme,
 } from "@/lib/brand-theme";
+import {
+  SITE_STATS_BASELINE,
+  getSiteStats,
+  loadStatDelta,
+  saveStatDelta,
+  resetStatDelta,
+  type StatDelta,
+} from "@/lib/site-stats";
+
 
 
 export const Route = createFileRoute("/admin")({
