@@ -3,13 +3,22 @@ import { getRequestHeader, getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
 import { getBookBySlug } from "@/data/books";
+import { localeForCountry, amountFor } from "@/lib/locale-config";
 
 
 const FLW_BASE = "https://api.flutterwave.com/v3";
 
-function detectCurrency(): "NGN" | "USD" {
-  const country = (getRequestHeader("cf-ipcountry") || "").toUpperCase();
-  return country === "NG" ? "NGN" : "USD";
+/** Resolve the visitor's payment locale (currency + methods) from cf-ipcountry. */
+function detectLocale() {
+  return localeForCountry(getRequestHeader("cf-ipcountry"));
+}
+
+/** Generate a clean, human-friendly access code used as the Flutterwave tx_ref. */
+function generateAccessCode(): string {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no ambiguous chars
+  let out = "";
+  for (let i = 0; i < 8; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return `EAI-${out}`;
 }
 
 function siteOrigin(): string {
