@@ -13,6 +13,9 @@ export interface Book {
   category: BookCategory;
   priceNgn: number;
   priceUsd: number;
+  /** Pre-discount original price (struck through) — powers the ~40% off vibe. */
+  originalNgn: number;
+  originalUsd: number;
   pages: number;
   rating: number;
   reviewCount: number;
