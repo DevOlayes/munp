@@ -668,7 +668,7 @@ function BrandSettings() {
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
         <div className="grid gap-4 sm:grid-cols-3">
           {colorFields.map((f) => (
-            <div key={f.key}>
+            <div key={String(f.key)}>
               <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">{f.label}</label>
               <div className="mt-2 flex items-center gap-2">
                 <input
