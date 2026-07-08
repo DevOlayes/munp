@@ -14,6 +14,16 @@ import {
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 import type { BookManifest, TocChapter } from "@/lib/reader/manifest";
+import {
+  BRAND_FONTS,
+  DEFAULT_BRAND_THEME,
+  applyBrandTheme,
+  loadBrandTheme,
+  resetBrandTheme,
+  saveBrandTheme,
+  type BrandTheme,
+} from "@/lib/brand-theme";
+
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
