@@ -140,6 +140,7 @@ function AdminPage() {
         {tab === "books" && <BooksTab />}
         {tab === "uploads" && <UploadsTab />}
         {tab === "access" && <AccessTab />}
+        {tab === "transactions" && <TransactionsTab />}
         {tab === "analytics" && <AnalyticsTab />}
         {tab === "settings" && <SettingsTab />}
       </main>
