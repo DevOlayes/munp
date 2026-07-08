@@ -1,5 +1,6 @@
 // Demo catalogue. Replace with Cloud-backed query once backend is enabled.
 import aiIncomeBlueprintCover from "@/assets/covers/ai-income-blueprint.jpg";
+import aiSideHustleStarterCover from "@/assets/covers/ai-side-hustle-starter.jpg";
 
 export type BookCategory = "money" | "ai" | "mindset";
 
