@@ -19,6 +19,7 @@ import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 import { Route as LearnSlugIndexRouteImport } from './routes/learn.$slug.index'
+import { Route as LearnSlugNodeIdRouteImport } from './routes/learn.$slug.$nodeId'
 
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
@@ -70,6 +71,11 @@ const LearnSlugIndexRoute = LearnSlugIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LearnSlugRoute,
 } as any)
+const LearnSlugNodeIdRoute = LearnSlugNodeIdRouteImport.update({
+  id: '/$nodeId',
+  path: '/$nodeId',
+  getParentRoute: () => LearnSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
   '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/book/$slug'
     | '/checkout/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
     | '/learn/$slug'
   id:
     | '__root__'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
     | '/learn/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -229,14 +241,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnSlugIndexRouteImport
       parentRoute: typeof LearnSlugRoute
     }
+    '/learn/$slug/$nodeId': {
+      id: '/learn/$slug/$nodeId'
+      path: '/$nodeId'
+      fullPath: '/learn/$slug/$nodeId'
+      preLoaderRoute: typeof LearnSlugNodeIdRouteImport
+      parentRoute: typeof LearnSlugRoute
+    }
   }
 }
 
 interface LearnSlugRouteChildren {
+  LearnSlugNodeIdRoute: typeof LearnSlugNodeIdRoute
   LearnSlugIndexRoute: typeof LearnSlugIndexRoute
 }
 
 const LearnSlugRouteChildren: LearnSlugRouteChildren = {
+  LearnSlugNodeIdRoute: LearnSlugNodeIdRoute,
   LearnSlugIndexRoute: LearnSlugIndexRoute,
 }
 
