@@ -9,7 +9,7 @@ import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { StatBand } from "@/components/stat-band";
-import heroLearning from "@/assets/hero-learning.png.asset.json";
+import heroLearners from "@/assets/hero-learners.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -66,8 +66,8 @@ function HomePage() {
                 Level up your <span className="italic text-accent">income</span> skills.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
-                Affordable, project-based courses on AI &amp; money — built for Nigerians who want
-                to learn a real skill and start earning. Read online, start today.
+                Affordable, project-based courses on AI &amp; money — learn a real skill and
+                start earning. Read online, start today.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -84,21 +84,16 @@ function HomePage() {
                   My Library →
                 </Link>
               </div>
-
-              <p className="mt-5 text-sm font-semibold text-muted-foreground">
-                Instant access · Read online · From ₦5,500 · Nigerian-friendly pricing
-              </p>
             </div>
 
-            <div className="relative min-w-0">
-              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-accent-soft blur-2xl opacity-60" />
+            <div className="min-w-0">
               <img
-                src={heroLearning.url}
-                alt="A learner building AI and income skills on a laptop"
-                width={1024}
+                src={heroLearners.url}
+                alt="Two learners building AI and income skills on laptops"
+                width={1200}
                 height={1024}
                 loading="eager"
-                className="mx-auto w-full max-w-md rounded-[2rem] border border-border shadow-xl lg:max-w-full"
+                className="mx-auto w-full max-w-lg lg:max-w-full"
               />
             </div>
           </div>
