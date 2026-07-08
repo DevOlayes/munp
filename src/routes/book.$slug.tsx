@@ -246,7 +246,10 @@ function BookPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center">
           <div>
             <p className="font-display text-2xl font-bold text-ink">Ready to read?</p>
-            <p className="text-muted-foreground">{format(book.priceNgn, book.priceUsd)} · lifetime access</p>
+            <p className="text-muted-foreground">
+              {price.price}
+              {price.original && <span className="ml-2 line-through">{price.original}</span>} · lifetime access
+            </p>
           </div>
           <Link
             to="/checkout/$slug"
