@@ -144,6 +144,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { currency } = Route.useLoaderData();
 
+  // Apply any admin-tuned brand theme (colours / font / full-stop) on load.
+  useEffect(() => {
+    applyBrandTheme();
+  }, []);
+
+
+
   return (
     <QueryClientProvider client={queryClient}>
       <CurrencyProvider currency={currency}>
