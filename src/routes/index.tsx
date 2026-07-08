@@ -9,7 +9,7 @@ import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { StatBand } from "@/components/stat-band";
-import heroLearners from "@/assets/hero-learners.png.asset.json";
+
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -60,41 +60,28 @@ function HomePage() {
             New release — AI Agency in 30 Days
           </div>
 
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className="min-w-0">
-              <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance text-ink sm:text-6xl md:text-7xl">
-                Level up your <span className="italic text-accent">income</span> skills.
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
-                Affordable, project-based courses on AI &amp; money — learn a real skill and
-                start earning. Read online, start today.
-              </p>
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance text-ink sm:text-6xl md:text-7xl">
+              Level up your <span className="italic text-accent">income</span> skills.
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
+              Affordable, project-based courses on AI &amp; money — learn a real skill and
+              start earning. Read online, start today.
+            </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="#vault"
-                  className="w-full rounded-xl bg-accent px-8 py-4 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a] sm:w-auto"
-                >
-                  Browse the catalog
-                </a>
-                <Link
-                  to="/library"
-                  className="w-full rounded-xl border-2 border-ink bg-card px-8 py-4 text-center text-lg font-bold text-ink transition-all hover:bg-accent-soft sm:w-auto"
-                >
-                  My Library →
-                </Link>
-              </div>
-            </div>
-
-            <div className="min-w-0">
-              <img
-                src={heroLearners.url}
-                alt="Two learners building AI and income skills on laptops"
-                width={1200}
-                height={1024}
-                loading="eager"
-                className="mx-auto w-full max-w-lg lg:max-w-full"
-              />
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <a
+                href="#vault"
+                className="w-full rounded-xl bg-accent px-8 py-4 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a] sm:w-auto"
+              >
+                Browse the catalog
+              </a>
+              <Link
+                to="/library"
+                className="w-full rounded-xl border-2 border-ink bg-card px-8 py-4 text-center text-lg font-bold text-ink transition-all hover:bg-accent-soft sm:w-auto"
+              >
+                My Library →
+              </Link>
             </div>
           </div>
 
