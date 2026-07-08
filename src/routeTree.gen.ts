@@ -18,6 +18,7 @@ import { Route as ReadBookIdRouteImport } from './routes/read.$bookId'
 import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
+import { Route as LearnSlugIndexRouteImport } from './routes/learn.$slug.index'
 
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
@@ -64,6 +65,11 @@ const BookSlugRoute = BookSlugRouteImport.update({
   path: '/book/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnSlugIndexRoute = LearnSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LearnSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,8 +79,9 @@ export interface FileRoutesByFullPath {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
-  '/learn/$slug': typeof LearnSlugRoute
+  '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,8 +91,8 @@ export interface FileRoutesByTo {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
-  '/learn/$slug': typeof LearnSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,8 +103,9 @@ export interface FileRoutesById {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
-  '/learn/$slug': typeof LearnSlugRoute
+  '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,6 +119,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,8 +129,8 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
-    | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug'
   id:
     | '__root__'
     | '/'
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/checkout/$slug'
     | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,7 +153,7 @@ export interface RootRouteChildren {
   RecoverRoute: typeof RecoverRoute
   BookSlugRoute: typeof BookSlugRoute
   CheckoutSlugRoute: typeof CheckoutSlugRoute
-  LearnSlugRoute: typeof LearnSlugRoute
+  LearnSlugRoute: typeof LearnSlugRouteWithChildren
   ReadBookIdRoute: typeof ReadBookIdRoute
 }
 
@@ -212,8 +222,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/$slug/': {
+      id: '/learn/$slug/'
+      path: '/'
+      fullPath: '/learn/$slug/'
+      preLoaderRoute: typeof LearnSlugIndexRouteImport
+      parentRoute: typeof LearnSlugRoute
+    }
   }
 }
+
+interface LearnSlugRouteChildren {
+  LearnSlugIndexRoute: typeof LearnSlugIndexRoute
+}
+
+const LearnSlugRouteChildren: LearnSlugRouteChildren = {
+  LearnSlugIndexRoute: LearnSlugIndexRoute,
+}
+
+const LearnSlugRouteWithChildren = LearnSlugRoute._addFileChildren(
+  LearnSlugRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -223,7 +252,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecoverRoute: RecoverRoute,
   BookSlugRoute: BookSlugRoute,
   CheckoutSlugRoute: CheckoutSlugRoute,
-  LearnSlugRoute: LearnSlugRoute,
+  LearnSlugRoute: LearnSlugRouteWithChildren,
   ReadBookIdRoute: ReadBookIdRoute,
 }
 export const routeTree = rootRouteImport
