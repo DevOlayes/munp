@@ -1,49 +1,44 @@
-# Add "AI Side Hustle Starter" — the featured front-runner course
+# Plan: Purchase flow, gated course preview, responsiveness & social proof
 
-Take the uploaded PDF (*AI Side Hustle Starter — The Complete Beginner's Guide*) and turn it into a first-class catalog product plus a full Coursera-style course, reusing the existing course engine exactly as we did for AI Income Blueprint and Quiet Money. It becomes the **first** card in the catalog and is marked **featured**.
+Five distinct fixes from your feedback.
 
-## 1. Catalog card + cover (storefront)
+## 1. Clear "Buy" call-to-action (max 2 steps to buy)
 
-Add a new `Book` entry at the **top** of the `BOOKS` array in `src/data/books.ts` so it leads the catalog:
+Right now the book page says "Get instant access" (vague) and the course preview only offers "Start course" — which never leads to a purchase.
 
-- `slug: "ai-side-hustle-starter"` (matches the course slug so the book page's "Preview course" button links straight in)
-- `title: "AI Side Hustle Starter"`, beginner-facing subtitle/hook ("How complete beginners make $500+/month with no tech skills")
-- `category: "ai"`, `featured: true`
-- **Pricing** — discounted price is ₦5,500 after 40% off, so original = 5500 ÷ 0.6 ≈ **₦9,200**:
-  - `priceNgn: 5500`, `originalNgn: 9200`
-  - `priceUsd: 4`, `originalUsd: 7` (keeps the ~40% badge and matches the site's USD scale)
-- `level: Beginner` (derived from pages), realistic `pages`, `rating`, `reviewCount`, `sold`
-- `whatsInside`, `forYouIf`, `testimonials`, `faqs` drawn from the book (5 hustles, RTCF prompting, 30-day plan, pricing/boundaries, digital products)
-- `coverImage`: new generated thumbnail (see §3)
+- **Book page (`book.$slug.tsx`)**: rename the primary CTA from *"Get instant access"* to **"Buy now — {price}"** (shows the actual price, e.g. "Buy now — ₦5,500"). Same rename on the sticky/final CTA strip. This links straight to `/checkout/$slug` (step 1 → step 2 = buy). Secondary button becomes **"Preview course"**.
+- **Course preview page (`learn.$slug.index.tsx`)**: add a prominent **"Buy this course — {price}"** button in the hero, right next to Start/Resume, linking to `/checkout/$slug`. This guarantees the buy button is always one tap away from the preview.
+- Wire pricing into these buttons via the existing `useCurrency()` + `getBookBySlug()` helpers so NGN/USD shows correctly.
 
-Small presentation tweak in `src/components/book-card.tsx`: use `book.coverImage` as the card banner when present (falling back to the current category art). This gives this course its own distinct catalog thumbnail as requested. Also add a live-ticker/testimonial mention entry so it feels active.
+## 2. Lock course content until purchased (real "preview")
 
-## 2. The course — `src/data/courses/ai-side-hustle-starter.ts`
+Today `/learn/$slug/$nodeId` renders every lesson and quiz in full for free. We make the preview show *structure only*.
 
-`slug: "ai-side-hustle-starter"`, `level: "Beginner"`. Full authored content mirroring the PDF, structured into 7 modules with rich `blocks` (heading/paragraph/list/callout/image/quote), a banner + 3 takeaways per lesson, and a gating quiz (3–5 MCQs, `passMark: 70`) per module:
+- **Preview (`learn.$slug.index.tsx`)** already lists modules → lesson/quiz titles with minutes. Keep that, but:
+  - When the visitor is **not entitled** (`hasEntitlement(slug)` from `src/lib/entitlements.ts`), lesson/quiz rows are non-clickable and show a small lock icon instead of linking into the reader.
+  - Add a "🔒 Full lessons unlock after purchase" note and the Buy button from item 1.
+  - Allow exactly **one** free sample: the very first lesson stays clickable so people can taste the quality. (Confirm below if you'd rather lock everything with zero preview.)
+- **Viewer (`learn.$slug.$nodeId.tsx`)**: on load, if not entitled and the node isn't the free sample lesson, render a **paywall panel** (lesson title + "This lesson is locked" + Buy button) instead of the lesson blocks, takeaways, and quizzes. Entitled users see everything as normal.
+- No backend needed — entitlements already persist in `localStorage` and the checkout demo already calls `grantEntitlement()`, so buying (even in demo mode) immediately unlocks the course.
 
-- **Module 1 · AI Is Not What You Think** — the midnight scroll & why this time is different (James's story); AI in plain English (it writes / researches / plans); what AI can't do + the free phone-only starter kit.
-- **Module 2 · The $500 Menu** — why "pick one, not the buffet"; the five proven hustles (content writing, email copywriting, resume/LinkedIn, digital products, social media management) with timelines, ranges, and honest warnings; making the one commitment.
-- **Module 3 · Stop Typing Garbage, Get Gold** — the RTCF formula (Role/Task/Context/Format); the refinement loop + 2-minute polish checklist; the 5 save-now prompts.
-- **Module 4 · Finding Clients Without Being Cringe** — the 3 trust triggers; where clients actually are + building a portfolio with zero clients; the word-for-word pitch template, objection handling, and the referral question.
-- **Module 5 · The First 30 Days** — the math that makes $500 real + week-by-week (Weeks 1–4); the 45-minute daily routine; when to raise prices.
-- **Module 6 · Pricing, Boundaries & Not Getting Ripped Off** — price signals quality (the two resume writers); 5 red-flag clients + the one-page agreement; late-payment scripts + avoiding burnout.
-- **Module 7 · From Side Hustle to Income Stream** — services vs products; three digital products you can build from work you already do; the 2-minute validation method + the 5-post launch plan.
+## 3. Fix the broken menu button in the viewer
 
-**30-day challenge — "The AI Side Hustle 30"**: an engaging, come-back-and-check-off checklist (not rigid step-by-step) built from the book's Week 1–4 plans and "Try This Today" actions — set up free tools, build the RTCF prompt library, create 3 portfolio samples, join 2 communities, send first pitches, land first client, deliver in 24h, ask for a testimonial/referral, raise price, start a digital product, run the 5-post launch. Uses the existing challenge check-off UI.
+The "Contents" toggle (top-right of the course viewer) is the drawer control. I'll reproduce it in the preview browser, confirm the failure, and fix it — most likely the drawer open-state/scroll-lock or an overlay z-index issue. I'll verify the drawer opens, lists contents, and closes on mobile and tablet.
 
-## 3. Illustrations (matching the existing course style)
+## 4. Full responsive pass (mobile / tablet / laptop)
 
-- **Catalog cover/thumbnail** → `src/assets/covers/ai-side-hustle-starter.jpg` (premium, legible title treatment).
-- **Lesson illustration set** in the same flat cartoon style as the other courses → `src/assets/course/`, e.g. `illo-hustle-start.jpg` (scroller → starter), `illo-ai-intern.jpg` (AI as your intern), `illo-500-menu.jpg` (5 hustles ranked), `illo-rtcf.jpg` (bad vs great prompt), `illo-clients.jpg` (trust triangle / pitching), `illo-30days.jpg` (30-day roadmap), `illo-income-stream.jpg` (services vs products).
-- The PDF's own embedded page images are mostly text/infographic prompts rather than finished art, so we generate a cohesive set that matches our existing course look; any embedded image that genuinely fits can be reused, otherwise generate.
+Audit and fix layout on every key page: home (`index.tsx`), book page, course preview, course viewer, checkout, library, admin. Apply the project's responsive rules: grid→flex promotion with `min-w-0` / `shrink-0` / `truncate` on header rows, fluid type scales, no fixed widths that overflow small screens, tap targets ≥44px. I'll verify with the preview at mobile, tablet, and desktop widths and screenshot each.
 
-## 4. Registration & wiring
+## 5. Generate 1,000 weighted social-proof entries
 
-- Import `aiSideHustleStarter` into `src/data/courses/index.ts` and add it to the `COURSES` array so `/learn/ai-side-hustle-starter`, its lessons, quizzes, and challenge all resolve automatically, and the book page's "Preview course" button + library progress light up.
+Replace the 6-item `LIVE_PURCHASES` array with a generated pool so names don't visibly repeat.
 
-## Out of scope
-No engine, route, quiz-grading, or progress-tracking changes. Progress stays local-first (same as the other courses) until Cloud is enabled. Other courses are untouched.
+- New data file `src/data/social-proof.ts` with **1,000 buyers**: **700 Nigerian**, **200 other-African** (Kenya, Ghana, South Africa, Uganda, Tanzania, Rwanda, etc.), **100 European** (UK, Germany, France, Netherlands, Ireland, etc.). Each entry: realistic region-appropriate name, initials, city, and a randomly assigned course title from the catalog.
+- **Weighted rotation** in `live-ticker.tsx`: each shown notification is picked so ~**70% Nigerian, 20% other-African, 10% European**, drawn randomly from the pool (no fixed order), so repeats are effectively invisible.
 
-## Verification
-Typecheck, then load `/` to confirm the new card leads the catalog with its own thumbnail and 40% badge, and load `/learn/ai-side-hustle-starter` to confirm modules, a lesson with illustrations, a quiz grading run, and the 30-day challenge checklist all render.
+## Technical notes
+- Entitlement gating stays client-side (`localStorage`) — consistent with the current demo; no Cloud change required for this task.
+- Only presentation/data files change: `book.$slug.tsx`, `learn.$slug.index.tsx`, `learn.$slug.$nodeId.tsx`, `live-ticker.tsx`, new `social-proof.ts`, plus responsive tweaks across route/component files. Course content data files are untouched.
+
+## One decision for you
+For the course preview, do you want **one free sample lesson** (recommended — lets people judge quality before buying) or **everything locked** with zero preview? I'll default to one free sample unless you say otherwise.
