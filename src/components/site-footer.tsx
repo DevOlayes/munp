@@ -34,14 +34,10 @@ export function SiteFooter() {
               <BrandLogo variant="full" className="text-[1.35rem] sm:text-[1.5rem]" />
             </div>
             <p className="mb-8 max-w-[40ch] text-sm text-muted-foreground">
-              Building the financial and intellectual infrastructure for the next generation of African
+              Building the financial and intellectual infrastructure for the next generation of
               founders and operators.
             </p>
-            <div className="flex gap-6 text-xs font-medium text-muted-foreground">
-              <a href="#" className="hover:text-ink">Twitter</a>
-              <a href="#" className="hover:text-ink">Instagram</a>
-              <a href="#" className="hover:text-ink">LinkedIn</a>
-            </div>
+
           </div>
 
           <div>

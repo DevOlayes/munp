@@ -24,13 +24,14 @@ export function WhatsappCTA() {
           </p>
           <div className="relative z-10 flex flex-col items-center gap-6 md:flex-row">
             <a
-              href="https://chat.whatsapp.com/your-community-link"
+              href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
               target="_blank"
               rel="noreferrer"
               className="rounded-2xl bg-accent px-10 py-5 text-lg font-bold text-accent-foreground shadow-2xl shadow-accent/20 transition-transform hover:scale-105"
             >
-              Join WhatsApp Group
+              Join WhatsApp Channel
             </a>
+
             <span className="text-sm font-semibold text-background/40">1,240 active members</span>
           </div>
         </div>

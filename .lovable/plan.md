@@ -1,42 +1,43 @@
-# EarnAiWay Logo Refinement — Softer, Premium Wordmark
+# Refine social proof, WhatsApp links & reader reviews
 
-Make the existing wordmark feel less rigid and more premium: swap the geometric Space Grotesk logo lettering for the rounded **Outfit** typeface, upgrade the plain "Ai" box into a soft **rounded pebble badge with a subtle indigo gradient and a small orbiting dot**, and add a proper **indigo full stop** at the end.
+## 1. Footer cleanup (`src/components/site-footer.tsx`)
+- Remove the Twitter / Instagram / LinkedIn links entirely (the whole social row).
+- Rewrite the tagline to drop the "African" framing for a global tone, e.g.:
+  "Building the financial and intellectual infrastructure for the next generation of founders and operators."
 
-## 1. Add the Outfit font (logo only)
+## 2. WhatsApp links (`src/components/site-header.tsx`, `src/components/whatsapp-cta.tsx`)
+- Replace every placeholder `https://chat.whatsapp.com/your-community-link` with the real channel link:
+  `https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k`
+- Header "Join Community" buttons (desktop + mobile) → keep the label "Join Community", point to the channel link.
+- WhatsApp CTA section: rename the button "Join WhatsApp Group" → "Join WhatsApp Channel", point to the same channel link. (Section keeps its current dark premium styling.)
 
-- Install `@fontsource/outfit` via bun and import it (e.g. in `src/start.ts` client entry or a top-level module) so weights are bundled — not the whole-site display font, just available for the logo.
-- Add a `--font-brand: "Outfit", ...` token in `src/styles.css` `@theme`, and a small `.font-brand` utility so the logo can opt into it without touching the existing Space Grotesk headings.
-- Space Grotesk stays the site display font (per project memory); only the `BrandLogo` component uses Outfit.
+## 3. Enable Lovable Cloud + reviews backend
+Reviews will persist and show to every visitor after a light approval step, so the wall feels genuinely real.
 
-## 2. Rework `src/components/brand-logo.tsx`
+- Enable Lovable Cloud.
+- Create a `reviews` table:
+  - `id uuid pk`, `full_name text`, `role text`, `quote text`, `status text default 'pending'` (`pending` / `approved`), `created_at timestamptz default now()`.
+  - RLS + grants: anyone (`anon` + `authenticated`) can `INSERT` a review; public `SELECT` limited to `status = 'approved'` rows only. No public update/delete.
+- Seed the table (via migration) with the existing 4 testimonials, wording softened to remove Nigeria/Africa specifics for a global feel, all marked `approved`.
+- Admin (`src/routes/admin.tsx`): add a "Reviews" area to approve/reject pending submissions (approve = set `status='approved'`), so new submissions are moderated before showing.
 
-Rounded, premium treatment while keeping the same `variant` ("full" | "compact" | "mark") and `tone` ("default" | "inverse") API so all existing usages keep working.
+## 4. Redesign the "Verified outcomes" section (`src/components/testimonial-wall.tsx`)
+Replace the current 2-column grid with a premium, minimalist **horizontal slider**:
+- Approved reviews fetched from Cloud (public server function) with the seeded ones as fallback.
+- Each card: clean white card, hairline `border-ink/10`, rounded, generous padding, the quote in readable body size, and a footer with initials avatar, full name, role, and the "Verified" pill — restrained, lots of whitespace, on-theme with the Indigo Scholar minimalism.
+- Slider behavior: horizontal scroll-snap track with left/right arrow controls (and drag/swipe on touch). Subtle fade edges. Uses existing motion utilities for gentle entrance.
+- Tighten the section heading/intro copy so it reads clearly ("Real readers. Real results." style) with a short supporting line.
 
-- **Lettering**: switch to `.font-brand` (Outfit), rounded and confident, slightly looser tracking than the current `tracking-tight` so it breathes and reads premium rather than cramped.
-- **"Ai" pebble badge**:
-  - Soft squircle/pill using a larger corner radius and a subtle **indigo gradient** (`--accent` → a slightly deeper/violet indigo) instead of the current flat box.
-  - Add a gentle shadow/inner highlight for a tactile "pebble" feel.
-  - Replace the current hard rotated-square notch with a small **orbiting dot** — a little rounded dot positioned at the top-right/upper edge of the badge (accent-soft or white depending on tone) that reads as "alive"/AI spark.
-  - "Ai" letters remain in `accent-foreground` (white) for contrast.
-- **Full stop**: add a rounded **indigo dot** immediately after "Way" as the period — a filled circle in `--accent`, sized to sit on the baseline. This is the branded finishing mark the user asked for.
-- Keep `compact` (E‑pebble‑W) and `mark` (pebble only) variants consistent with the new rounded style; `mark` becomes the pebble badge used for the favicon feel.
+## 5. Add a review submission form
+- Below the slider, a minimalist "Share your outcome" card with inputs: **Full name**, **Role** (e.g. "Product manager"), **Comment**, and a Submit button.
+- Client-side validation with `zod` (trimmed, length limits) matching the newsletter pattern already in the footer.
+- On submit → insert into `reviews` (status `pending`) via a public server function; show a friendly confirmation ("Thanks — your review will appear once approved.").
+- Keeps design minimal and functional, consistent with the rest of the site.
 
-## 3. Regenerate brand image assets to match
-
-- **Favicon** (`public/favicon.png`): regenerate the square app icon as the new rounded pebble "Ai" badge (soft indigo gradient, white "Ai", small orbiting dot) so the browser tab matches the refined mark. Already wired in `__root.tsx`.
-- **og:image** (`public/og-cover.png`): regenerate the 1200×630 social cover using the new rounded wordmark (Outfit lettering, pebble "Ai", indigo full stop) centered on the ink background. Already wired on the home route.
-
-## 4. Verify
-
-- Confirm header, footer (light band), and admin (dark/inverse tone) all render the refined logo crisply via a preview screenshot.
-- Build check.
-
-## Visual spec
-
-- Type: **Outfit**, rounded terminals, medium/bold weight, relaxed tracking.
-- Colors (existing tokens only): ink `#0f0f1a`, indigo accent `#4f46e5` (+ a subtle deeper-indigo/violet stop for the pebble gradient), white `accent-foreground`. No palette change.
-- Feel: soft, tactile, premium — pebble badge + orbiting dot + indigo full stop.
+## Technical notes
+- Public reads use a publishable-key server function selecting only approved rows and safe columns; submissions insert as `pending`. Admin approval uses an authenticated/role-checked path.
+- Responsive across mobile/tablet/desktop; slider degrades to swipe on touch.
 
 ## Out of scope
-
-No site-wide font change, no palette change, no icon/mascot, no changes to currency, accounts, or payments.
+- No new social handles (will add when you ask).
+- No payment/currency/logo changes.
