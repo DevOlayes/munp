@@ -608,6 +608,16 @@ function SettingsTab() {
       </div>
 
       <div>
+        <h2 className="text-lg font-semibold">Site stats</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Populate the homepage social-proof numbers. Baselines are permanent — the values you enter
+          here <strong>add on top</strong> of them (or override rating / countries / WhatsApp).
+          Stored on this device now; swaps to Cloud once enabled.
+        </p>
+        <SiteStatsSettings />
+      </div>
+
+      <div>
         <h2 className="text-lg font-semibold">Security</h2>
         <p className="mt-1 text-sm text-zinc-500">
           Admin passphrase. Demo only — replace with Cloud config when ready.
