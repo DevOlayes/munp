@@ -2,7 +2,31 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
-import { getBookBySlug } from "@/data/books";
+import {
+  localeForCountry,
+  localeForCurrency,
+  amountFor,
+  type CurrencyCode,
+} from "@/lib/locale-config";
+
+/**
+ * Confirm a Flutterwave transaction paid at least the expected price for a book
+ * in whatever currency it was charged. Converts the book's base price into the
+ * transaction currency using the same rate table used at checkout, with a small
+ * tolerance for FX rounding on the provider side.
+ */
+function amountCoversPrice(
+  priceNgn: number,
+  priceUsd: number,
+  txCurrency: string | undefined,
+  txAmount: number | undefined,
+): boolean {
+  if (!txCurrency) return false;
+  const cfg = localeForCurrency(txCurrency as CurrencyCode);
+  if (cfg.currency !== txCurrency) return false; // unknown/unsupported currency
+  const expected = amountFor(cfg, priceNgn, priceUsd);
+  return Number(txAmount) >= expected * 0.99;
+}
 import { localeForCountry, amountFor } from "@/lib/locale-config";
 
 
