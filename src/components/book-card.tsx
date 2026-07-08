@@ -28,7 +28,8 @@ export function bookMeta(book: Book) {
 }
 
 export function BookCard({ book }: { book: Book }) {
-  const { format } = useCurrency();
+  const { formatWithDiscount } = useCurrency();
+  const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const meta = bookMeta(book);
 
   return (
