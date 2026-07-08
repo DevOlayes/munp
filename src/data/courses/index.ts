@@ -1,9 +1,10 @@
 import type { Course } from "./types";
 import { aiIncomeBlueprint } from "./ai-income-blueprint";
+import { quietMoney } from "./quiet-money";
 
 export * from "./types";
 
-export const COURSES: Course[] = [aiIncomeBlueprint];
+export const COURSES: Course[] = [aiIncomeBlueprint, quietMoney];
 
 export function getCourseBySlug(slug: string): Course | undefined {
   return COURSES.find((c) => c.slug === slug);
