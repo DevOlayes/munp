@@ -44,7 +44,7 @@ export const Route = createFileRoute("/admin")({
   }),
 });
 
-type Tab = "books" | "uploads" | "access" | "analytics" | "settings";
+type Tab = "books" | "uploads" | "access" | "transactions" | "analytics" | "settings";
 
 function AdminPage() {
   const [authed, setAuthed] = useState(false);
