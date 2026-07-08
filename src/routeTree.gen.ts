@@ -15,8 +15,11 @@ import { Route as LibraryRouteImport } from './routes/library'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReadBookIdRouteImport } from './routes/read.$bookId'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
+import { Route as LearnSlugIndexRouteImport } from './routes/learn.$slug.index'
+import { Route as LearnSlugNodeIdRouteImport } from './routes/learn.$slug.$nodeId'
 
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
@@ -48,6 +51,11 @@ const ReadBookIdRoute = ReadBookIdRouteImport.update({
   path: '/read/$bookId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutSlugRoute = CheckoutSlugRouteImport.update({
   id: '/checkout/$slug',
   path: '/checkout/$slug',
@@ -58,6 +66,16 @@ const BookSlugRoute = BookSlugRouteImport.update({
   path: '/book/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnSlugIndexRoute = LearnSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LearnSlugRoute,
+} as any)
+const LearnSlugNodeIdRoute = LearnSlugNodeIdRouteImport.update({
+  id: '/$nodeId',
+  path: '/$nodeId',
+  getParentRoute: () => LearnSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,7 +85,10 @@ export interface FileRoutesByFullPath {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
+  '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
+  '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +99,8 @@ export interface FileRoutesByTo {
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
+  '/learn/$slug': typeof LearnSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,7 +111,10 @@ export interface FileRoutesById {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
+  '/learn/$slug': typeof LearnSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
+  '/learn/$slug/$nodeId': typeof LearnSlugNodeIdRoute
+  '/learn/$slug/': typeof LearnSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -100,7 +126,10 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
+    | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
+    | '/learn/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +140,8 @@ export interface FileRouteTypes {
     | '/book/$slug'
     | '/checkout/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
+    | '/learn/$slug'
   id:
     | '__root__'
     | '/'
@@ -120,7 +151,10 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
+    | '/learn/$slug'
     | '/read/$bookId'
+    | '/learn/$slug/$nodeId'
+    | '/learn/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -131,6 +165,7 @@ export interface RootRouteChildren {
   RecoverRoute: typeof RecoverRoute
   BookSlugRoute: typeof BookSlugRoute
   CheckoutSlugRoute: typeof CheckoutSlugRoute
+  LearnSlugRoute: typeof LearnSlugRouteWithChildren
   ReadBookIdRoute: typeof ReadBookIdRoute
 }
 
@@ -178,6 +213,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadBookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$slug': {
       id: '/checkout/$slug'
       path: '/checkout/$slug'
@@ -192,8 +234,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/$slug/': {
+      id: '/learn/$slug/'
+      path: '/'
+      fullPath: '/learn/$slug/'
+      preLoaderRoute: typeof LearnSlugIndexRouteImport
+      parentRoute: typeof LearnSlugRoute
+    }
+    '/learn/$slug/$nodeId': {
+      id: '/learn/$slug/$nodeId'
+      path: '/$nodeId'
+      fullPath: '/learn/$slug/$nodeId'
+      preLoaderRoute: typeof LearnSlugNodeIdRouteImport
+      parentRoute: typeof LearnSlugRoute
+    }
   }
 }
+
+interface LearnSlugRouteChildren {
+  LearnSlugNodeIdRoute: typeof LearnSlugNodeIdRoute
+  LearnSlugIndexRoute: typeof LearnSlugIndexRoute
+}
+
+const LearnSlugRouteChildren: LearnSlugRouteChildren = {
+  LearnSlugNodeIdRoute: LearnSlugNodeIdRoute,
+  LearnSlugIndexRoute: LearnSlugIndexRoute,
+}
+
+const LearnSlugRouteWithChildren = LearnSlugRoute._addFileChildren(
+  LearnSlugRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -203,18 +273,9 @@ const rootRouteChildren: RootRouteChildren = {
   RecoverRoute: RecoverRoute,
   BookSlugRoute: BookSlugRoute,
   CheckoutSlugRoute: CheckoutSlugRoute,
+  LearnSlugRoute: LearnSlugRouteWithChildren,
   ReadBookIdRoute: ReadBookIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getBookBySlug } from "@/data/books";
+import { hasCourse } from "@/data/courses";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { LiveTicker } from "@/components/live-ticker";
@@ -144,14 +145,24 @@ function BookPage() {
               >
                 Get instant access
               </Link>
-              {book.reader && (
+              {hasCourse(book.slug) ? (
                 <Link
-                  to="/read/$bookId"
-                  params={{ bookId: book.slug }}
+                  to="/learn/$slug"
+                  params={{ slug: book.slug }}
                   className="rounded-full border border-accent/30 bg-accent-soft px-6 py-3 text-sm font-semibold text-accent hover:bg-accent/15"
                 >
-                  Read demo →
+                  Preview course →
                 </Link>
+              ) : (
+                book.reader && (
+                  <Link
+                    to="/read/$bookId"
+                    params={{ bookId: book.slug }}
+                    className="rounded-full border border-accent/30 bg-accent-soft px-6 py-3 text-sm font-semibold text-accent hover:bg-accent/15"
+                  >
+                    Read demo →
+                  </Link>
+                )
               )}
               <Link
                 to="/"
