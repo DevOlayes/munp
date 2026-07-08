@@ -15,6 +15,7 @@ import { Route as LibraryRouteImport } from './routes/library'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReadBookIdRouteImport } from './routes/read.$bookId'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
 
@@ -48,6 +49,11 @@ const ReadBookIdRoute = ReadBookIdRouteImport.update({
   path: '/read/$bookId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutSlugRoute = CheckoutSlugRouteImport.update({
   id: '/checkout/$slug',
   path: '/checkout/$slug',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/recover': typeof RecoverRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/read/$bookId': typeof ReadBookIdRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
+    | '/learn/$slug'
     | '/read/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
+    | '/learn/$slug'
     | '/read/$bookId'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/recover'
     | '/book/$slug'
     | '/checkout/$slug'
+    | '/learn/$slug'
     | '/read/$bookId'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   RecoverRoute: typeof RecoverRoute
   BookSlugRoute: typeof BookSlugRoute
   CheckoutSlugRoute: typeof CheckoutSlugRoute
+  LearnSlugRoute: typeof LearnSlugRoute
   ReadBookIdRoute: typeof ReadBookIdRoute
 }
 
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadBookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$slug': {
       id: '/checkout/$slug'
       path: '/checkout/$slug'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecoverRoute: RecoverRoute,
   BookSlugRoute: BookSlugRoute,
   CheckoutSlugRoute: CheckoutSlugRoute,
+  LearnSlugRoute: LearnSlugRoute,
   ReadBookIdRoute: ReadBookIdRoute,
 }
 export const routeTree = rootRouteImport
