@@ -54,6 +54,12 @@ export const Route = createFileRoute("/read/$bookId")({
 function ReaderPage() {
   const { book } = Route.useLoaderData() as { book: Book };
   const [resolved, setResolved] = useState<{ source: string | Blob | null; manifest: BookManifest | null; manifestUrl?: string } | "loading">("loading");
+  const [entitled, setEntitled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setEntitled(hasEntitlement(book.slug));
+  }, [book.slug]);
+
 
   useEffect(() => {
     let active = true;
