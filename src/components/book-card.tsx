@@ -23,7 +23,7 @@ export function bookMeta(book: Book) {
   const minutes = Math.round(book.pages * 1.5);
   const readTime = minutes >= 60 ? `${(minutes / 60).toFixed(1)} hrs` : `${minutes} min`;
   const quizzes = Math.max(3, Math.round(chapters / 2));
-  const level = book.priceUsd >= 30 ? "Advanced" : book.priceUsd >= 18 ? "Intermediate" : "Beginner";
+  const level = book.pages >= 220 ? "Advanced" : book.pages >= 180 ? "Intermediate" : "Beginner";
   return { chapters, readTime, quizzes, level };
 }
 
