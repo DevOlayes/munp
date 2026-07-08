@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   isAdminSignedIn,
   signInAdmin,
