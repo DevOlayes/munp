@@ -12,6 +12,7 @@ import {
   type Entitlement,
 } from "@/lib/entitlements";
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
+import { listFlutterwaveTransactions, type FlwTransactionRow } from "@/lib/payments.functions";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 import { COURSES } from "@/data/courses";
 import { summariseCourse, type CourseSummary } from "@/lib/course/analytics";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/admin")({
   }),
 });
 
-type Tab = "books" | "uploads" | "access" | "analytics" | "settings";
+type Tab = "books" | "uploads" | "access" | "transactions" | "analytics" | "settings";
 
 function AdminPage() {
   const [authed, setAuthed] = useState(false);
@@ -94,6 +95,7 @@ function AdminPage() {
     { id: "books", label: "Books" },
     { id: "uploads", label: "Uploads" },
     { id: "access", label: "Access" },
+    { id: "transactions", label: "Transactions" },
     { id: "analytics", label: "Analytics" },
     { id: "settings", label: "Settings" },
   ];
@@ -139,6 +141,7 @@ function AdminPage() {
         {tab === "books" && <BooksTab />}
         {tab === "uploads" && <UploadsTab />}
         {tab === "access" && <AccessTab />}
+        {tab === "transactions" && <TransactionsTab />}
         {tab === "analytics" && <AnalyticsTab />}
         {tab === "settings" && <SettingsTab />}
       </main>
@@ -524,6 +527,232 @@ function AccessTab() {
     </div>
   );
 }
+
+// ---------------- Transactions tab ----------------
+const TXN_PASS_KEY = "earnaiway:admin:flwpass";
+
+function TransactionsTab() {
+  const [pass, setPass] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+  const [rows, setRows] = useState<FlwTransactionRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  const load = async (passphrase: string) => {
+    setLoading(true);
+    setErr("");
+    try {
+      const res = await listFlutterwaveTransactions({ data: { passphrase } });
+      if (!res.ok) {
+        setErr(res.reason === "Unauthorized" ? "Wrong passphrase." : res.reason);
+        if (res.reason === "Unauthorized") {
+          setUnlocked(false);
+          window.sessionStorage.removeItem(TXN_PASS_KEY);
+        }
+        return;
+      }
+      setRows(res.rows);
+      setUnlocked(true);
+      window.sessionStorage.setItem(TXN_PASS_KEY, passphrase);
+    } catch {
+      setErr("Could not reach the payment service. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem(TXN_PASS_KEY);
+    if (saved) {
+      setPass(saved);
+      void load(saved);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (statusFilter !== "all" && r.status.toLowerCase() !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        r.customerEmail.toLowerCase().includes(q) ||
+        r.customerName.toLowerCase().includes(q) ||
+        r.txRef.toLowerCase().includes(q)
+      );
+    });
+  }, [rows, query, statusFilter]);
+
+  const totals = useMemo(() => {
+    const byCurrency: Record<string, number> = {};
+    let successful = 0;
+    let failed = 0;
+    for (const r of rows) {
+      const ok = r.status.toLowerCase() === "successful";
+      if (ok) {
+        successful += 1;
+        byCurrency[r.currency] = (byCurrency[r.currency] ?? 0) + r.amount;
+      } else {
+        failed += 1;
+      }
+    }
+    return { byCurrency, successful, failed };
+  }, [rows]);
+
+  if (!unlocked) {
+    return (
+      <div>
+        <h2 className="text-lg font-semibold">Transactions</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Live Flutterwave transactions. Enter the admin dashboard passphrase to view customer data.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pass) void load(pass);
+          }}
+          className="mt-6 max-w-sm rounded-xl border border-zinc-800 bg-zinc-900/40 p-5"
+        >
+          <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">
+            Dashboard passphrase
+          </label>
+          <input
+            autoFocus
+            type="password"
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+            placeholder="Passphrase"
+            className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+          />
+          {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+          <button
+            disabled={loading}
+            className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+          >
+            {loading ? "Checking…" : "Unlock"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Transactions</h2>
+          <p className="mt-1 text-sm text-zinc-500">Live data from Flutterwave.</p>
+        </div>
+        <button
+          onClick={() => void load(pass)}
+          disabled={loading}
+          className="rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-900 disabled:opacity-60"
+        >
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Successful</p>
+          <p className="mt-1 text-2xl font-semibold text-emerald-400">{totals.successful}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Failed / other</p>
+          <p className="mt-1 text-2xl font-semibold text-red-400">{totals.failed}</p>
+        </div>
+        {Object.entries(totals.byCurrency).map(([cur, amt]) => (
+          <div key={cur} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Collected · {cur}</p>
+            <p className="mt-1 text-2xl font-semibold text-indigo-300">
+              {cur === "NGN" ? "₦" : "$"}
+              {amt.toLocaleString()}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search email, name or reference…"
+          className="min-w-[220px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
+        >
+          <option value="all">All statuses</option>
+          <option value="successful">Successful</option>
+          <option value="failed">Failed</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+
+      {err && <p className="mt-3 text-xs text-red-400">{err}</p>}
+
+      <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-800">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="bg-zinc-900/60 text-left text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            <tr>
+              <th className="px-3 py-2">Date</th>
+              <th className="px-3 py-2">Customer</th>
+              <th className="px-3 py-2">Amount</th>
+              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2">Method</th>
+              <th className="px-3 py-2">Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-3 py-8 text-center text-zinc-500">
+                  {loading ? "Loading…" : "No transactions found."}
+                </td>
+              </tr>
+            )}
+            {filtered.map((r) => {
+              const ok = r.status.toLowerCase() === "successful";
+              return (
+                <tr key={r.id} className="border-t border-zinc-900">
+                  <td className="px-3 py-2 text-zinc-400">{new Date(r.createdAt).toLocaleString()}</td>
+                  <td className="px-3 py-2">
+                    <p className="text-zinc-200">{r.customerName}</p>
+                    <p className="text-xs text-zinc-500">{r.customerEmail}</p>
+                  </td>
+                  <td className="px-3 py-2 font-mono text-zinc-100">
+                    {r.currency === "NGN" ? "₦" : r.currency === "USD" ? "$" : `${r.currency} `}
+                    {r.amount.toLocaleString()}
+                  </td>
+                  <td className="px-3 py-2">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        ok
+                          ? "bg-emerald-400/10 text-emerald-300"
+                          : r.status.toLowerCase() === "pending"
+                            ? "bg-amber-400/10 text-amber-300"
+                            : "bg-red-400/10 text-red-300"
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-zinc-400">{r.paymentType ?? "—"}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-indigo-300">{r.txRef}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 
 // ---------------- Analytics tab ----------------
 function AnalyticsTab() {
