@@ -61,7 +61,11 @@ function VerifyPage() {
         });
         if (cancelled) return;
         if (result.verified) {
-          const ent = grantEntitlement({ bookSlug: book.slug, source: "purchase" });
+          const ent = grantEntitlement({
+            bookSlug: book.slug,
+            accessId: result.accessCode || undefined,
+            source: "purchase",
+          });
           setState({ phase: "success", entitlement: ent });
         } else {
           setState({ phase: "failed", reason: result.reason || "Payment could not be verified." });
