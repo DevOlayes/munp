@@ -29,7 +29,12 @@ import {
   Trophy,
   RotateCcw,
   ListChecks,
+  Lock,
+  ShoppingCart,
 } from "lucide-react";
+import { hasEntitlement } from "@/lib/entitlements";
+import { getBookBySlug } from "@/data/books";
+import { useCurrency } from "@/lib/currency";
 
 const USER_ID = "guest";
 const CHALLENGE = "challenge";
