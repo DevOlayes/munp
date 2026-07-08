@@ -1,4 +1,13 @@
+import { useEffect, useState } from "react";
+import { getSiteStats, SITE_STATS_BASELINE } from "@/lib/site-stats";
+
 export function WhatsappCTA() {
+  const [members, setMembers] = useState(SITE_STATS_BASELINE.whatsappMembers);
+
+  useEffect(() => {
+    setMembers(getSiteStats().whatsappMembers);
+  }, []);
+
   return (
     <section className="px-6 py-12">
       <div className="mx-auto max-w-7xl">
@@ -19,7 +28,7 @@ export function WhatsappCTA() {
             Join the Inner Circle
           </h2>
           <p className="relative z-10 mb-12 max-w-2xl text-lg leading-relaxed text-background/60 md:text-xl text-pretty">
-            Real-time insights from 1,200+ operators building digital businesses across Nigeria and Africa.
+            Real-time insights from a global community of operators building digital businesses.
             Drops, deals, and direct access to authors.
           </p>
           <div className="relative z-10 flex flex-col items-center gap-6 md:flex-row">
@@ -32,7 +41,11 @@ export function WhatsappCTA() {
               Join WhatsApp Channel
             </a>
 
-            <span className="text-sm font-semibold text-background/40">1,240 active members</span>
+            {members > 0 && (
+              <span className="text-sm font-semibold text-background/40">
+                {members.toLocaleString()} active members
+              </span>
+            )}
           </div>
         </div>
       </div>
