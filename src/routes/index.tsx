@@ -9,6 +9,7 @@ import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { StatBand } from "@/components/stat-band";
+import heroLearning from "@/assets/hero-learning.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -59,29 +60,46 @@ function HomePage() {
             New release — AI Agency in 30 Days
           </div>
 
-          <div className="grid items-end gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <h1 className="font-display text-6xl font-bold leading-[0.9] tracking-tight text-balance text-ink md:text-8xl">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="min-w-0">
+              <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance text-ink sm:text-6xl md:text-7xl">
                 Level up your <span className="italic text-accent">income</span> skills.
               </h1>
-              <p className="mt-8 max-w-2xl text-xl leading-relaxed text-muted-foreground text-pretty md:text-2xl">
-                Practical, project-based playbooks on AI, money, and leverage — designed for
-                builders who want to ship products and grow their income.
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
+                Affordable, project-based courses on AI &amp; money — built for Nigerians who want
+                to learn a real skill and start earning. Read online, start today.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a
+                  href="#vault"
+                  className="w-full rounded-xl bg-accent px-8 py-4 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a] sm:w-auto"
+                >
+                  Browse the catalog
+                </a>
+                <Link
+                  to="/library"
+                  className="w-full rounded-xl border-2 border-ink bg-card px-8 py-4 text-center text-lg font-bold text-ink transition-all hover:bg-accent-soft sm:w-auto"
+                >
+                  My Library →
+                </Link>
+              </div>
+
+              <p className="mt-5 text-sm font-semibold text-muted-foreground">
+                Instant access · Read online · From ₦5,500 · Nigerian-friendly pricing
               </p>
             </div>
-            <div className="flex flex-col gap-4 lg:col-span-4">
-              <a
-                href="#vault"
-                className="w-full rounded-xl bg-accent px-8 py-5 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
-              >
-                Browse the catalog
-              </a>
-              <Link
-                to="/library"
-                className="w-full rounded-xl border-2 border-ink bg-card px-8 py-5 text-center text-lg font-bold text-ink transition-all hover:bg-accent-soft"
-              >
-                My Library →
-              </Link>
+
+            <div className="relative min-w-0">
+              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-accent-soft blur-2xl opacity-60" />
+              <img
+                src={heroLearning.url}
+                alt="A learner building AI and income skills on a laptop"
+                width={1024}
+                height={1024}
+                loading="eager"
+                className="mx-auto w-full max-w-md rounded-[2rem] border border-border shadow-xl lg:max-w-full"
+              />
             </div>
           </div>
 
