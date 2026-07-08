@@ -7,10 +7,13 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { CurrencyProvider, type Currency } from "@/lib/currency";
 import { getDetectedCurrency } from "@/lib/geo.functions";
+import { applyBrandTheme } from "@/lib/brand-theme";
+
 
 function NotFoundComponent() {
   return (
