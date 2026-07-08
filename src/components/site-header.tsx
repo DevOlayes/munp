@@ -22,7 +22,7 @@ export function SiteHeader() {
           className="font-display text-xl font-bold tracking-tight text-ink"
           onClick={() => setOpen(false)}
         >
-          Fortuna<span className="text-accent">.</span>
+          EarnAiWay<span className="text-accent">.</span>
         </Link>
 
         {/* Desktop */}
