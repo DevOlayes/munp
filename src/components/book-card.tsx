@@ -80,8 +80,22 @@ export function BookCard({ book }: { book: Book }) {
 
         {/* Footer */}
         <div className="mt-6 flex items-center justify-between border-t border-ink/5 pt-6">
-          <span className="font-display text-2xl font-bold tracking-tight text-ink">
-            {format(book.priceNgn, book.priceUsd)}
+          <span className="flex flex-col">
+            <span className="flex items-center gap-2">
+              <span className="font-display text-2xl font-bold tracking-tight text-ink">
+                {price.price}
+              </span>
+              {price.percent > 0 && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                  {price.percent}% off
+                </span>
+              )}
+            </span>
+            {price.original && (
+              <span className="text-xs font-semibold text-muted-foreground line-through">
+                {price.original}
+              </span>
+            )}
           </span>
           <span className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-6 py-3 text-sm font-bold text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
             View course
