@@ -27,8 +27,9 @@ function amountCoversPrice(
   if (cfg.currency !== txCurrency) return false; // unknown/unsupported currency
   const expected = amountFor(cfg, priceNgn, priceUsd);
   return Number(txAmount) >= expected * 0.99;
-}
-import { localeForCountry, amountFor } from "@/lib/locale-config";
+
+
+
 
 
 const FLW_BASE = "https://api.flutterwave.com/v3";
