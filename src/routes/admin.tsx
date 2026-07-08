@@ -94,6 +94,7 @@ function AdminPage() {
     { id: "books", label: "Books" },
     { id: "uploads", label: "Uploads" },
     { id: "access", label: "Access" },
+    { id: "transactions", label: "Transactions" },
     { id: "analytics", label: "Analytics" },
     { id: "settings", label: "Settings" },
   ];
