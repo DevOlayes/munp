@@ -8,6 +8,7 @@ import { BookCard } from "@/components/book-card";
 import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
+import { StatBand } from "@/components/stat-band";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
