@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   isAdminSignedIn,
   signInAdmin,
@@ -81,7 +82,7 @@ function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-zinc-900 bg-zinc-950/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <Link to="/" className="text-sm font-semibold tracking-tight">EarnAiWay</Link>
+            <Link to="/" className="text-zinc-100"><BrandLogo variant="full" tone="inverse" className="text-[1.1rem]" /></Link>
             <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
               Admin
             </span>

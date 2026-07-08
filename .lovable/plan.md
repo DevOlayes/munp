@@ -1,74 +1,49 @@
-# Plan: Location-based pricing + account-gated interactions
+# EarnAiWay Brand Wordmark
 
-Two distinct pieces of work. Buying and browsing stay fully open; only *rating, commenting, and submitting testimonials* require a real account.
+Create a distinctive, "serious and branded" logo for EarnAiWay. Per your choices: a **typographic wordmark** (no illustrated icon) with one **abstract geometric** accent detail, in a **bold high-contrast** style using the site's indigo/ink palette, applied **everywhere** (header, footer, favicon, social share).
 
-## Part 1 — Currency by location (remove the toggle)
+## The wordmark concept
 
-Today currency is a manual NGN/USD toggle in the header, stored in `localStorage` and guessed from timezone.
-
-What changes:
-- Detect the visitor's country **server-side** on first load. Our app runs on a Cloudflare Worker, which exposes the visitor's country on each request — no third-party IP service or key needed.
-- Rule: country = Nigeria → prices in **₦ (NGN)**; any other country → **$ (USD)**.
-- Remove the `CurrencyToggle` from the header (desktop + mobile menu).
-- Keep the `useCurrency()` / `format()` helpers so every price on cards, book pages, checkout keeps working — they just read the auto-detected currency instead of a toggle.
-- Keep a safe fallback (USD) if country can't be determined.
+Instead of plain "EarnAiWay." text, build a crafted lockup as a reusable React component (`src/components/brand-logo.tsx`), rendered as crisp inline SVG/styled markup so it stays sharp at any size:
 
 ```text
-Visitor → Worker reads request country → currency decided once
-   ├─ NG  → ₦ everywhere
-   └─ else → $ everywhere   (no UI control shown)
+Earn·Ai·Way
 ```
 
-## Part 2 — Accounts that gate interactions
+- **"Earn"** and **"Way"** in ink (near-black `#0f0f1a`), heavy Space Grotesk, tight tracking.
+- **"Ai"** set apart as the brand's core: indigo (`#4f46e5`), enclosed in a small bold geometric badge (rounded square / clipped chevron) so the AI reads as a distinct "mark" without being a separate icon.
+- One **abstract geometric accent**: a short diagonal indigo bar or a stacked square notch replacing the current trailing dot — a small, deliberate mark that gives it a logo feel.
+- Optional stacked/compact variant for tight spaces (favicon, mobile).
 
-This requires a backend (accounts + database). I'll enable **Lovable Cloud** first. Note: this is the same backend the paused OPay work needs — enabling it earlier was blocked by workspace balance, so that needs to be resolved for this to build.
+The component takes props: `variant` ("full" | "compact" | "mark"), `size`, and a mono/inverse color mode for dark surfaces (admin dashboard, footer band).
 
-### What stays open (no login)
-- Browsing the storefront and book pages.
-- Buying a course and the existing **email → access code → reader** flow (unchanged).
+## Where it goes
 
-### What requires a full account
-- Rating a course
-- Commenting on a course
-- Submitting a testimonial
+- **Header** (`src/components/site-header.tsx`): replace the current `EarnAiWay.` text link with `<BrandLogo variant="full" />`.
+- **Footer** (`src/components/site-footer.tsx`): replace the text logo with the wordmark (inverse/mono mode if needed on the dark band).
+- **Admin** (`src/routes/admin.tsx`): swap the text brand for the mono/inverse variant to match the dark chrome.
+- **Favicon + browser tab**: generate a square **"Ai" badge monogram** icon (indigo badge, ink/white lettering) as a PNG, place in `public/`, wire into `__root.tsx` `head().links`, and remove the default `public/favicon.ico`.
+- **Social share (og:image)**: generate a 1200×630 branded cover (wordmark centered on ink background with indigo accent) and wire `og:image` / `twitter:image` on the home route's `head()` (leaf route only, absolute URL).
 
-### Sign-up / profile
-- Email + password and Google sign-in.
-- "Fully registered" = account created **and** a display name set. That's the bar to interact.
-- Two entry states when someone clicks a gated action:
-  - **Not signed in / no account** → prompt to create an account.
-  - **Signed in but profile incomplete** (e.g. they only have a purchase email on file) → prompt to complete profile (add display name) before interacting.
+## Visual spec
 
-### Moderation (per your choice)
-- Ratings and comments are **submitted but hidden until approved** in the admin dashboard.
-- Displayed star numbers on cards/book pages **stay as the current showcase numbers** — real ratings are collected and shown as individual approved reviews, they don't recompute the headline score.
-- Testimonials, once approved, appear on the **homepage testimonial wall and the relevant book page**.
+- Colors (existing tokens): ink `#0f0f1a`, indigo accent `#4f46e5`, wash `#e0e7ff`/`#c7d2fe`, near-white `#fbfbfd`. High contrast, no gradient.
+- Type: Space Grotesk (already the display font) at heavy weight, tight negative tracking.
+- Geometry: sharp/slightly-rounded badge around "Ai", crisp accent bar — nothing soft or playful.
 
-### Flow
-```text
-Click "Rate" / "Comment" / "Leave a testimonial"
-   ├─ no account      → "Create an account" modal → sign up → back to action
-   ├─ profile incomplete → "Complete your profile" (add display name) → back to action
-   └─ ready           → submit → goes to moderation queue → appears after approval
-```
+## Assets to generate
 
-## Technical notes
+1. **Favicon/app icon** — square "Ai" badge monogram PNG (`generate_image`, transparent-friendly), saved to `public/favicon.png`.
+2. **og:image** — 1200×630 branded cover PNG with the wordmark, saved and referenced on the home route.
 
-- **Enable Lovable Cloud** (accounts + database + admin).
-- **Currency**: a small server function reads the Worker request country (`cf-ipcountry` header) and returns the currency; `CurrencyProvider` initializes from it during SSR. Remove toggle UI and the timezone guess.
-- **Auth**: email/password + Google (via the Lovable broker). Root `onAuthStateChange` listener. A `profiles` table (id → auth.users, email, display_name). Profile is "complete" when display_name is set.
-- **Roles**: separate `user_roles` table + `has_role()` security-definer function; `admin` role gates the moderation/admin views.
-- **Data tables** (each with GRANTs + RLS):
-  - `course_reviews` — user_id, book_slug, rating (1–5), comment, status (`pending|approved|rejected`), created_at.
-  - `testimonials` — user_id, book_slug (nullable for general), quote, role/title, status, created_at.
-  - Authenticated users insert their own rows (status defaults to pending); everyone reads only `approved` rows; admins read all and update status.
-- **UI**:
-  - Gated action components (rating widget, comment box, "leave a testimonial") with a shared "sign in / complete profile" gate.
-  - Book page: replace static testimonials section with approved DB testimonials + a "Leave a testimonial" CTA; add a reviews/comments area.
-  - Homepage `TestimonialWall`: show approved testimonials.
-  - Admin dashboard: moderation queue (approve/reject reviews & testimonials), gated by `admin` role.
-- **Auth pages**: redesign `/login` into proper sign-in/sign-up (Indigo Scholar style) plus a "complete profile" step. The existing email + Access ID purchase flow stays separate and untouched.
+## Deliverables checklist
 
-## Out of scope here
-- OPay payment integration (separate, paused on Cloud balance).
-- Changing the purchase/access-code mechanism.
+- `src/components/brand-logo.tsx` — reusable wordmark component (full / compact / mark, color modes).
+- Header, footer, admin updated to use it.
+- `public/favicon.png` created + wired in `__root.tsx`; default `favicon.ico` removed.
+- og:image generated + wired on `src/routes/index.tsx`.
+- Build verified.
+
+## Out of scope
+
+No illustrated mascot/icon logo, no color-palette change, no changes to currency, accounts, or payments work.

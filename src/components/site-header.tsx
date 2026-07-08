@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -19,10 +20,10 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           to="/"
-          className="font-display text-xl font-bold tracking-tight text-ink"
+          className="text-ink"
           onClick={() => setOpen(false)}
         >
-          EarnAiWay<span className="text-accent">.</span>
+          <BrandLogo variant="full" />
         </Link>
 
         {/* Desktop */}
