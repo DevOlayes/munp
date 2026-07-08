@@ -163,18 +163,80 @@ export const verifyFlutterwavePayment = createServerFn({ method: "POST" })
     }
 
     const tx = body.data;
-    const expectedNgn = book.priceNgn;
-    const expectedUsd = book.priceUsd;
     const paidOk =
       tx.status === "successful" &&
-      ((tx.currency === "NGN" && Number(tx.amount) >= expectedNgn) ||
-        (tx.currency === "USD" && Number(tx.amount) >= expectedUsd));
+      amountCoversPrice(book.priceNgn, book.priceUsd, tx.currency, tx.amount);
 
     if (!paidOk) {
       return { verified: false as const, reason: "Payment not successful or amount mismatch" };
     }
 
-    return { verified: true as const, slug: data.slug };
+    // The tx_ref is the buyer's access code.
+    return { verified: true as const, slug: data.slug, accessCode: tx.tx_ref ?? "" };
+  });
+
+/**
+ * Stateless access recovery: verify an access code (the Flutterwave tx_ref)
+ * against Flutterwave by reference, confirm it was paid and that the email
+ * matches the buyer on record. Lets a buyer unlock their book/course on any
+ * device with just their email + code — no database or login required.
+ */
+export const verifyAccessCode = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z
+      .object({
+        email: z.string().email(),
+        code: z.string().min(4).max(64),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const secret = process.env.FLUTTERWAVE_SECRET_KEY;
+    if (!secret) throw new Error("FLUTTERWAVE_SECRET_KEY is not configured");
+
+    const code = data.code.trim();
+    const res = await fetch(
+      `${FLW_BASE}/transactions/verify_by_reference?tx_ref=${encodeURIComponent(code)}`,
+      { headers: { Authorization: `Bearer ${secret}` } },
+    );
+
+    const body = (await res.json()) as {
+      status?: string;
+      message?: string;
+      data?: {
+        status?: string;
+        amount?: number;
+        currency?: string;
+        customer?: { email?: string };
+        meta?: { slug?: string };
+      };
+    };
+
+    if (!res.ok || body.status !== "success" || !body.data) {
+      return { ok: false as const, reason: "We couldn't find that access code." };
+    }
+
+    const tx = body.data;
+    const slug = tx.meta?.slug;
+    const book = slug ? getBookBySlug(slug) : undefined;
+    if (!slug || !book) {
+      return { ok: false as const, reason: "This code isn't linked to a product." };
+    }
+
+    const emailMatches =
+      (tx.customer?.email || "").trim().toLowerCase() === data.email.trim().toLowerCase();
+    if (!emailMatches) {
+      return { ok: false as const, reason: "That email doesn't match this access code." };
+    }
+
+    const paidOk =
+      tx.status === "successful" &&
+      amountCoversPrice(book.priceNgn, book.priceUsd, tx.currency, tx.amount);
+    if (!paidOk) {
+      return { ok: false as const, reason: "This code's payment isn't confirmed." };
+    }
+
+    return { ok: true as const, slug };
   });
 
 /**
