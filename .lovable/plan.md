@@ -1,65 +1,41 @@
-# Plan: Pricing, Homepage Stats & WhatsApp Count
+## Goal
+Rework the catalog cards so they are fully responsive, instantly understandable, use "modules" instead of "chapters", and present clearly cheaper prices (₦13,500–₦26,000) with a bold, marketable ~41%-off treatment.
 
-## 1. Pricing → Naira with discount vibe
+## 1. Pricing rework (`src/data/books.ts`)
+Every book's **final (displayed) price** lands between ₦13,500 (lowest) and ₦26,000 (highest), and each original price is set so the discount reads **41% off** (`original = round(final / 0.59)` up to a clean figure).
 
-**Currency behavior stays as-is**: Nigeria sees Naira, international visitors keep auto-USD (`src/lib/currency.tsx` unchanged in logic).
+Proposed final NGN prices (spread across the 6 books), with matching USD (~₦1,450/$):
 
-**New price band** (`src/data/books.ts`) — all 6 books between ₦13,499 (lowest) and ₦25,999 (highest), each ending in `99` (charm pricing), spread by depth:
+| Book | Final ₦ | Original ₦ (≈41% off) | Final $ | Original $ |
+|---|---|---|---|---|
+| The Naira Compound | 13,500 | 22,900 | 9 | 15 |
+| Quiet Money | 15,900 | 26,900 | 11 | 19 |
+| The AI Income Blueprint | 18,500 | 31,400 | 13 | 22 |
+| AI Agency in 30 Days | 21,500 | 36,400 | 15 | 25 |
+| Prompt to Profit | 23,900 | 40,500 | 16 | 27 |
+| Cashflow OS | 26,000 | 44,000 | 18 | 30 |
 
-```text
-The Naira Compound     ₦13,499   (was ₦5,500)
-Quiet Money            ₦15,999
-AI Income Blueprint    ₦18,999
-AI Agency in 30 Days   ₦21,999
-Prompt to Profit       ₦23,999
-Cashflow OS            ₦25,999
-```
+The discount % is still computed at render time from price vs original (no hardcoded "41"), so the badge stays accurate. Prices end in clean, enticing figures rather than always `…99`.
 
-**Discount vibe (~40% off)**: add `originalNgn` / `originalUsd` fields to each book. Original ≈ price ÷ 0.6, rounded to a clean figure so the computed discount reads ~40% (e.g. ₦13,499 → strikethrough ₦22,499 → "40% OFF"). USD values updated proportionally (kept for international buyers) with matching originals.
+## 2. Card redesign (`src/components/book-card.tsx`)
+Keep the Indigo Scholar look but make it clearer and responsive:
 
-**Display of the discount** everywhere a price shows:
-- Book card (catalog / homepage grid)
-- Book detail page (`book.$slug.tsx` price box + final CTA strip)
-- Checkout (`checkout.$slug.tsx` summary line)
+- **Responsive grid & sizing**: card scales cleanly from 1-col mobile → 2-col tablet → 3-col desktop; use `min-w-0`, `truncate`/`line-clamp`, and fluid padding (`p-5 sm:p-6`) so nothing clips or overflows on small screens. Metadata row wraps safely.
+- **Clearer hierarchy** so a glance explains the product: topic + level chips on the banner (kept), title, one-line subtitle, then a compact meta row.
+- **Wording**: "chapters" → **"modules"** everywhere it appears (also update the `bookMeta` field name/label). Keep read time + quizzes.
+- **Marketable discount block**: prominent price treatment — large current price, struck-through original beside/under it, and a bold high-contrast **"41% OFF"** badge (accent-filled pill, not a faint tag) plus a small "Limited offer" style cue so it feels enticing. Ensure it stays readable on mobile.
+- Clear CTA button ("Start learning" / keep "View course" — will confirm label in build) that is full-width on mobile.
 
-Each price becomes: current price (bold) + struck-through original (muted) + a small "40% OFF" pill. I'll extend the currency helper with a `formatWithDiscount(ngn, usd, origNgn, origUsd)` returning `{ price, original, percent }` so both NGN and USD render the discount correctly.
-
-## 2. Homepage stats — icons, real values, live-ready baselines
-
-Replace the plain `[value, label]` array in `src/routes/index.tsx` with a component that reads from a new `src/lib/site-stats.ts`.
-
-**`src/lib/site-stats.ts`** holds baseline dummy figures that will never be removed:
-```text
-booksSold      = 947   (odd, non-round)
-members        = 713   (odd, non-round)
-countries      = 5
-avgRating      = 4.9
-whatsappMembers = <manual figure>
-```
-`getSiteStats()` returns `baseline + liveDelta`, where `liveDelta` comes from localStorage/admin now and can later be swapped to a Cloud query — so real numbers always ADD ON TOP of the baseline, never replace it.
-
-**Each stat gets an icon** (lucide-react):
-- Books sold → `ShoppingBag`
-- Members → `Users`
-- Countries reading → `Globe`
-- Avg rating → the circular-dot rating used on the book page (5 rounded-full dots filled to the rating), matching the "circular balls" style already in `book.$slug.tsx`.
-
-Cards keep the minimalist Indigo Scholar look: icon in an `accent-soft` rounded square, big `font-display` number, uppercase tracked label.
-
-## 3. WhatsApp member count
-
-WhatsApp Channels expose no public member-count API, so this is a **manually-set, admin-editable figure** (stored with the other stats). Shown as a small "X members active" line in `src/components/whatsapp-cta.tsx` near the Join button. If left blank, the line is hidden.
-
-## 4. Admin entry to collect/populate the data
-
-Add a **"Site stats" section** to the admin Settings tab (`src/routes/admin.tsx`, alongside `BrandSettings`) where you can edit: books-sold add-on, members add-on, countries, avg rating, and WhatsApp members. Saved to localStorage now (same pattern as brand theme), architected so it swaps to Cloud later without touching the UI. Baselines are shown as read-only reference so it's clear real numbers stack on top.
+## 3. Propagate wording + discount styling to other pricing surfaces
+Apply the same clearer "X% OFF" discount presentation and "modules" wording where they appear:
+- `src/routes/book.$slug.tsx` (detail page price + chapters→modules references)
+- `src/routes/checkout.$slug.tsx` (price display)
+- `src/components/book-cover.tsx` if it shows page/chapter meta
 
 ## Technical notes
-- `Book` type gains `originalNgn` / `originalUsd`.
-- New files: `src/lib/site-stats.ts` (baseline + getter/setter). 
-- Discount percent computed at render time from price vs original (no hardcoded "40%" string), so it stays accurate if numbers change.
-- No Cloud calls added now (balance not topped up); the getter is structured for a drop-in Cloud swap later.
+- Only `originalNgn/priceNgn/originalUsd/priceUsd` values change in `books.ts`; no schema/type changes needed.
+- Discount percent stays derived in `formatWithDiscount()` — no magic numbers.
+- Pure frontend/data-copy change; no backend, no currency-detection change (Naira in NG, USD abroad stays).
 
 ## Out of scope
-- Enabling real payments / real live counters (waiting on Cloud top-up).
-- Any change to the location-based currency detection itself.
+Real payments, live counters, backend changes.
