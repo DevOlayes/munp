@@ -133,6 +133,9 @@ function ViewerPage() {
 
   const completed = progress?.completed ?? [];
 
+  const isFreeSample = node?.kind === "lesson" && node.lesson.id === freeSampleId;
+  const allowed = entitled || isFreeSample;
+
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
