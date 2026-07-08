@@ -121,8 +121,8 @@ function BookPage() {
                 )}
                 <p className="pb-1.5 text-sm text-muted-foreground">one-time</p>
                 {price.percent > 0 && (
-                  <span className="mb-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
-                    Save {price.percent}%
+                  <span className="mb-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground shadow-lg shadow-accent/30">
+                    {price.percent}% OFF
                   </span>
                 )}
               </div>
