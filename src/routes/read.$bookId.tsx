@@ -3,6 +3,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { getBookBySlug, type Book } from "@/data/books";
 import { getUploadBlob, getUploadManifest } from "@/lib/reader/uploads";
 import type { BookManifest } from "@/lib/reader/manifest";
+import { hasEntitlement } from "@/lib/entitlements";
+import { Lock } from "lucide-react";
 
 // PDF.js needs window/Worker — load reader client-only.
 const PdfReader = lazy(() =>
