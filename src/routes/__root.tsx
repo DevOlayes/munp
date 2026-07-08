@@ -11,7 +11,7 @@ import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { CurrencyProvider, type Currency } from "@/lib/currency";
-import { getDetectedCurrency } from "@/lib/geo.functions";
+import { getDetectedLocale } from "@/lib/geo.functions";
 import { applyBrandTheme } from "@/lib/brand-theme";
 
 
@@ -68,8 +68,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async (): Promise<{ currency: Currency }> => {
     try {
-      const currency = await getDetectedCurrency();
-      return { currency };
+      const locale = await getDetectedLocale();
+      return { currency: locale.currency };
     } catch {
       return { currency: "USD" };
     }

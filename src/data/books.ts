@@ -486,7 +486,7 @@ export const SITE_FAQS = [
   },
   {
     q: "How does payment work?",
-    a: "Nigerian buyers pay via Opay manual transfer in naira. International buyers pay automatically by card in USD.",
+    a: "Prices and payment methods match your country automatically. African buyers pay in their local currency via card, bank transfer, USSD or mobile money (M-Pesa, MTN MoMo and more). Buyers in Europe and elsewhere pay by card in USD.",
   },
   {
     q: "What if I lose access to my account?",

@@ -27,12 +27,20 @@ function CheckoutPage() {
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
 
   const onPay = async () => {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+      setError("Please enter a valid email — your access code is tied to it.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const { link } = await createFlutterwavePayment({ data: { slug: book.slug } });
+      const { link } = await createFlutterwavePayment({
+        data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
+      });
       window.location.href = link;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -75,9 +83,41 @@ function CheckoutPage() {
           </p>
           <h2 className="mt-3 font-display text-xl font-bold text-ink">Pay with Flutterwave</h2>
           <p className="mt-3 text-sm text-muted-foreground">
-            You'll be redirected to Flutterwave's secure checkout to pay with card, bank transfer,
-            USSD and more. Access unlocks automatically once your payment is confirmed.
+            You'll be redirected to Flutterwave's secure checkout. Payment methods match your
+            country — card, bank transfer, USSD, or mobile money. Access unlocks automatically once
+            your payment is confirmed.
           </p>
+
+          <div className="mt-6 space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Email <span className="text-accent">*</span>
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                Your access code is tied to this email — use it to unlock on any device.
+              </span>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Name <span className="font-normal normal-case text-muted-foreground">(optional)</span>
+              </span>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+            </label>
+          </div>
 
           {error && (
             <div className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">

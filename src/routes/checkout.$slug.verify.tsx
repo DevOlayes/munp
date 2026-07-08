@@ -42,6 +42,7 @@ function VerifyPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
   const search = Route.useSearch();
   const [state, setState] = useState<State>({ phase: "verifying" });
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +62,11 @@ function VerifyPage() {
         });
         if (cancelled) return;
         if (result.verified) {
-          const ent = grantEntitlement({ bookSlug: book.slug, source: "purchase" });
+          const ent = grantEntitlement({
+            bookSlug: book.slug,
+            accessId: result.accessCode || undefined,
+            source: "purchase",
+          });
           setState({ phase: "success", entitlement: ent });
         } else {
           setState({ phase: "failed", reason: result.reason || "Payment could not be verified." });
@@ -104,16 +109,29 @@ function VerifyPage() {
               You're in. Start reading.
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
-              Your access to <em>{book.title}</em> is now unlocked. Keep your Access ID safe — you
-              can use it to restore access later.
+              Your access to <em>{book.title}</em> is now unlocked on this device. Save your access
+              code and the email you paid with — together they unlock your book on any device.
             </p>
             <div className="mt-6 rounded-xl border border-border bg-card p-4">
               <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Your Access ID
+                Your access code
               </p>
-              <p className="mt-1 font-mono text-xl font-bold tracking-wider text-accent">
-                {state.entitlement.accessId}
-              </p>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="font-mono text-xl font-bold tracking-wider text-accent">
+                  {state.entitlement.accessId}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(state.entitlement.accessId);
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1800);
+                  }}
+                  className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-ink hover:bg-secondary"
+                >
+                  {copied ? "Copied!" : "Copy"}
+                </button>
+              </div>
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
