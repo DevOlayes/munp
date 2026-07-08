@@ -82,9 +82,37 @@ function ReaderPage() {
     return () => { active = false; };
   }, [book.slug, book.reader]);
 
-  if (resolved === "loading") {
+  if (resolved === "loading" || entitled === null) {
     return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Opening reader…</div>;
   }
+
+  if (!entitled) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-background px-6 text-center">
+        <div className="max-w-md">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft">
+            <Lock className="size-6 text-accent" />
+          </div>
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-ink">
+            This book is locked
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Purchase <em>{book.title}</em> to read it, or enter the access code from your purchase to
+            unlock it on this device.
+          </p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to="/checkout/$slug" params={{ slug: book.slug }} className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/90">
+              Buy now
+            </Link>
+            <Link to="/login" className="rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold text-ink hover:bg-secondary">
+              Enter access code
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   if (!resolved.source) {
     return (
