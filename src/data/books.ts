@@ -366,9 +366,9 @@ export const LIVE_PURCHASES = [
 export const TESTIMONIALS = [
   {
     name: "Tunde A.",
-    role: "Solo founder, Lagos",
+    role: "Solo founder",
     quote:
-      "I've spent ₦400k on courses that taught me nothing. This library is the first thing that paid for itself.",
+      "I've spent thousands on courses that taught me nothing. This library is the first thing that paid for itself.",
     verified: true,
   },
   {
@@ -389,10 +389,11 @@ export const TESTIMONIALS = [
     name: "Funke A.",
     role: "Software engineer",
     quote:
-      "Finally a money book written for Nigerians, not translated from a US context.",
+      "Finally a money book written in plain language, with systems I could actually put to work the same week.",
     verified: true,
   },
 ];
+
 
 export const SITE_FAQS = [
   {
