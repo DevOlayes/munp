@@ -9,6 +9,7 @@ import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { StatBand } from "@/components/stat-band";
+import heroLearning from "@/assets/hero-learning.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
