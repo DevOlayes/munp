@@ -1,24 +1,30 @@
 import { useEffect, useState } from "react";
-import { LIVE_PURCHASES } from "@/data/books";
+import { pickWeightedEntry, type SocialProofEntry } from "@/data/social-proof";
 
 export function LiveTicker() {
-  const [idx, setIdx] = useState(0);
+  const [entry, setEntry] = useState<SocialProofEntry | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     // First entry after a short delay so it feels organic
-    const start = setTimeout(() => setVisible(true), 2500);
+    const start = setTimeout(() => {
+      setEntry(pickWeightedEntry());
+      setVisible(true);
+    }, 2500);
     const cycle = setInterval(() => {
       setVisible(false);
       setTimeout(() => {
-        setIdx((i) => (i + 1) % LIVE_PURCHASES.length);
+        setEntry(pickWeightedEntry());
         setVisible(true);
       }, 350);
     }, 7000);
-    return () => { clearTimeout(start); clearInterval(cycle); };
+    return () => {
+      clearTimeout(start);
+      clearInterval(cycle);
+    };
   }, []);
 
-  const entry = LIVE_PURCHASES[idx];
+  if (!entry) return null;
 
   return (
     <div
@@ -27,7 +33,7 @@ export function LiveTicker() {
       }`}
       aria-live="polite"
     >
-      <div className="pointer-events-auto flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-xl shadow-ink/5 backdrop-blur">
+      <div className="pointer-events-auto flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-xl shadow-ink/5 backdrop-blur sm:max-w-xs">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft">
           <span className="text-[10px] font-bold text-accent">{entry.initials}</span>
         </div>
