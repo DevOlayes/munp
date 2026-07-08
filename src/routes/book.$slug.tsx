@@ -78,7 +78,8 @@ export const Route = createFileRoute("/book/$slug")({
 function BookPage() {
   const data = Route.useLoaderData() as { book: import("@/data/books").Book };
   const book = data.book;
-  const { format } = useCurrency();
+  const { format, formatWithDiscount } = useCurrency();
+  const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
 
   return (
     <div className="min-h-screen bg-background">
