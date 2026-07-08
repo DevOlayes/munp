@@ -23,7 +23,8 @@ export const Route = createFileRoute("/checkout/$slug")({
 
 function CheckoutPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
-  const { currency, format } = useCurrency();
+  const { currency, formatWithDiscount } = useCurrency();
+  const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const [method, setMethod] = useState<"opay" | "card">(currency === "NGN" ? "opay" : "card");
   const [granted, setGranted] = useState<Entitlement | null>(null);
 
