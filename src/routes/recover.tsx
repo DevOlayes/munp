@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const Route = createFileRoute("/recover")({
   component: RecoverPage,
   head: () => ({
-    meta: [{ title: "Recover Access ID — Fortuna" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Recover Access ID — EarnAiWay" }, { name: "robots", content: "noindex" }],
   }),
 });
 

@@ -108,7 +108,7 @@ function ReaderPage() {
         pdfSource={resolved.source}
         manifest={resolved.manifest}
         manifestUrl={resolved.manifestUrl}
-        buyerLabel="Demo · guest@fortuna"
+        buyerLabel="Demo · guest@earnaiway"
       />
     </Suspense>
   );

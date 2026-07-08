@@ -9,7 +9,7 @@ import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 export const Route = createFileRoute("/library")({
   component: LibraryPage,
   head: () => ({
-    meta: [{ title: "Your library — Fortuna" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Your library — EarnAiWay" }, { name: "robots", content: "noindex" }],
   }),
 });
 
