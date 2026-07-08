@@ -166,7 +166,9 @@ function ViewerPage() {
 
         {/* Content */}
         <main className="min-w-0 flex-1">
-          {isChallenge ? (
+          {!allowed ? (
+            <Paywall course={course} slug={slug} />
+          ) : isChallenge ? (
             <ChallengeView course={course} progress={progress} persist={persist} slug={slug} />
           ) : node?.kind === "lesson" ? (
             <LessonView
@@ -194,6 +196,49 @@ function ViewerPage() {
             />
           ) : null}
         </main>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── Paywall ───────────────────────── */
+function Paywall({ course, slug }: { course: Course; slug: string }) {
+  const { formatWithDiscount } = useCurrency();
+  const book = getBookBySlug(slug);
+  const price = book
+    ? formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd)
+    : null;
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <div className="rounded-3xl border border-ink/10 bg-card p-6 text-center sm:p-10">
+        <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft">
+          <Lock className="size-6 text-accent" />
+        </div>
+        <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          This lesson is locked
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Purchase <span className="font-semibold text-ink">{course.title}</span> to unlock every lesson,
+          quiz, and the 30-Day Challenge. Your first lesson is free to preview.
+        </p>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link
+            to="/checkout/$slug"
+            params={{ slug }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-accent-foreground transition-colors hover:bg-ink hover:text-background"
+          >
+            <ShoppingCart className="size-4" />
+            {price ? `Buy now — ${price.price}` : "Buy now"}
+          </Link>
+          <Link
+            to="/learn/$slug"
+            params={{ slug }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-ink/15 px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-secondary"
+          >
+            Back to course overview
+          </Link>
+        </div>
       </div>
     </div>
   );
