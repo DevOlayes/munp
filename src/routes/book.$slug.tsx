@@ -121,8 +121,8 @@ function BookPage() {
                 )}
                 <p className="pb-1.5 text-sm text-muted-foreground">one-time</p>
                 {price.percent > 0 && (
-                  <span className="mb-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
-                    Save {price.percent}%
+                  <span className="mb-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground shadow-lg shadow-accent/30">
+                    {price.percent}% OFF
                   </span>
                 )}
               </div>
@@ -170,7 +170,7 @@ function BookPage() {
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">What's inside</p>
             <h2 className="mb-8 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
-              No fluff. Every chapter earns its place.
+              No fluff. Every module earns its place.
             </h2>
             <p className="text-muted-foreground text-pretty">{book.description}</p>
           </div>
