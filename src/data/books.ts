@@ -45,6 +45,70 @@ export interface Book {
 
 export const BOOKS: Book[] = [
   {
+    slug: "ai-side-hustle-starter",
+    title: "AI Side Hustle Starter",
+    subtitle: "The complete beginner's guide to earning $500+/month with AI",
+    hook: "No tech skills. No laptop. Just your phone and 45 minutes a day.",
+    description:
+      "The complete beginner's guide to making $500+ a month with AI — using only free tools. Five proven hustles, a client-ready prompting system, real outreach scripts, and a 30-day plan you can follow in 45 minutes a day. Real strategies, real stories, real results.",
+    author: "Editorial Team",
+    category: "ai",
+    priceNgn: 5500,
+    priceUsd: 4,
+    originalNgn: 9200,
+    originalUsd: 7,
+    pages: 96,
+    rating: 4.9,
+    reviewCount: 312,
+    sold: 3120,
+    featured: true,
+    cover: {
+      palette: ["from-accent", "to-indigo-400"],
+      accent: "bg-accent/30",
+      typeColor: "text-accent",
+    },
+    coverImage: aiSideHustleStarterCover,
+    whatsInside: [
+      "5 proven ways to make $500+/month with free AI tools",
+      "The RTCF prompting formula for client-ready output",
+      "Word-for-word pitch and outreach scripts that get replies",
+      "How to build a portfolio with zero clients",
+      "A 30-day plan you can follow in 45 minutes a day",
+      "Pricing, boundaries, and the one-page client agreement",
+    ],
+    forYouIf: [
+      "You're a complete beginner with no tech skills",
+      "You only have a phone and a little time each evening",
+      "You want a clear, honest step-by-step path — not hype",
+    ],
+    testimonials: [
+      {
+        name: "James O.",
+        role: "Evenings-only freelancer",
+        quote:
+          "Sent five pitches in my first week, landed my first client by Wednesday. Six months later I'm at $700/month working evenings only.",
+        verified: true,
+      },
+      {
+        name: "Laura M.",
+        role: "Teacher turned resume writer",
+        quote:
+          "I offered $25 resume rewrites and was fully booked in four days. This is the first guide that actually told me what to do.",
+        verified: true,
+      },
+    ],
+    faqs: [
+      {
+        q: "Do I need a laptop or any tech skills?",
+        a: "No. Everything runs from your phone using free tools — ChatGPT, Claude, Canva, Google Docs, and WhatsApp Business.",
+      },
+      {
+        q: "How fast can I make my first money?",
+        a: "The fastest hustle (resume rewriting) can pay within 1–3 days. Most beginners land a first client within two weeks.",
+      },
+    ],
+  },
+  {
     slug: "ai-income-blueprint",
     title: "The AI Income Blueprint",
     subtitle: "Automated revenue with LLMs and no-code stacks",
