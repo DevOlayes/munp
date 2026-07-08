@@ -8,6 +8,7 @@ import { BookCard } from "@/components/book-card";
 import { TestimonialWall } from "@/components/testimonial-wall";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
+import { StatBand } from "@/components/stat-band";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -85,19 +86,7 @@ function HomePage() {
           </div>
 
           {/* Proof counters */}
-          <dl className="mt-20 grid grid-cols-2 gap-6 border-t border-ink/10 pt-12 md:grid-cols-4">
-            {[
-              ["7,200+", "Books sold"],
-              ["1,240", "Members"],
-              ["4.9", "Avg rating"],
-              ["12", "Countries reading"],
-            ].map(([n, l]) => (
-              <div key={l}>
-                <dd className="font-display text-4xl font-bold tracking-tighter text-ink">{n}</dd>
-                <dt className="mt-1 text-sm font-bold uppercase tracking-widest text-muted-foreground">{l}</dt>
-              </div>
-            ))}
-          </dl>
+          <StatBand />
         </div>
       </section>
 

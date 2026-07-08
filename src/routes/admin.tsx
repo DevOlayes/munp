@@ -23,6 +23,15 @@ import {
   saveBrandTheme,
   type BrandTheme,
 } from "@/lib/brand-theme";
+import {
+  SITE_STATS_BASELINE,
+  getSiteStats,
+  loadStatDelta,
+  saveStatDelta,
+  resetStatDelta,
+  type StatDelta,
+} from "@/lib/site-stats";
+
 
 
 export const Route = createFileRoute("/admin")({
@@ -608,6 +617,16 @@ function SettingsTab() {
       </div>
 
       <div>
+        <h2 className="text-lg font-semibold">Site stats</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Populate the homepage social-proof numbers. Baselines are permanent — the values you enter
+          here <strong>add on top</strong> of them (or override rating / countries / WhatsApp).
+          Stored on this device now; swaps to Cloud once enabled.
+        </p>
+        <SiteStatsSettings />
+      </div>
+
+      <div>
         <h2 className="text-lg font-semibold">Security</h2>
         <p className="mt-1 text-sm text-zinc-500">
           Admin passphrase. Demo only — replace with Cloud config when ready.
@@ -739,4 +758,85 @@ function BrandSettings() {
     </div>
   );
 }
+
+function SiteStatsSettings() {
+  const [delta, setDelta] = useState<StatDelta>({});
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setDelta(loadStatDelta());
+  }, []);
+
+  const resolved = getSiteStats(delta);
+
+  const num = (v: string) => {
+    const n = Number(v.replace(/[^\d.]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const fields: Array<{
+    key: keyof StatDelta;
+    label: string;
+    hint: string;
+    step?: string;
+  }> = [
+    { key: "booksSold", label: "Books sold (add-on)", hint: `Baseline ${SITE_STATS_BASELINE.booksSold.toLocaleString()} → shows ${resolved.booksSold.toLocaleString()}` },
+    { key: "members", label: "Members (add-on)", hint: `Baseline ${SITE_STATS_BASELINE.members.toLocaleString()} → shows ${resolved.members.toLocaleString()}` },
+    { key: "countries", label: "Countries (override)", hint: `Baseline ${SITE_STATS_BASELINE.countries}` },
+    { key: "avgRating", label: "Avg rating (override)", hint: "0–5, e.g. 4.9", step: "0.1" },
+    { key: "whatsappMembers", label: "WhatsApp members (override)", hint: "Shown on the WhatsApp band" },
+  ];
+
+  return (
+    <div className="mt-4 max-w-2xl rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {fields.map((f) => (
+          <div key={String(f.key)}>
+            <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">{f.label}</label>
+            <input
+              type="number"
+              step={f.step ?? "1"}
+              value={delta[f.key] ?? ""}
+              placeholder="0"
+              onChange={(e) =>
+                setDelta((d) => ({
+                  ...d,
+                  [f.key]: e.target.value === "" ? undefined : num(e.target.value),
+                }))
+              }
+              className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
+            />
+            <p className="mt-1 text-[10px] text-zinc-600">{f.hint}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button
+          onClick={() => {
+            saveStatDelta(delta);
+            setSaved(true);
+            setTimeout(() => setSaved(false), 1500);
+          }}
+          className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-zinc-950"
+        >
+          {saved ? "Saved ✓" : "Save stats"}
+        </button>
+        <button
+          onClick={() => {
+            resetStatDelta();
+            setDelta({});
+          }}
+          className="rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800"
+        >
+          Reset to baseline
+        </button>
+      </div>
+      <p className="mt-2 text-[10px] text-zinc-600">
+        Dummy baselines stay forever; real numbers stack on top. Refresh the homepage to see changes.
+      </p>
+    </div>
+  );
+}
+
 

@@ -23,12 +23,13 @@ export function bookMeta(book: Book) {
   const minutes = Math.round(book.pages * 1.5);
   const readTime = minutes >= 60 ? `${(minutes / 60).toFixed(1)} hrs` : `${minutes} min`;
   const quizzes = Math.max(3, Math.round(chapters / 2));
-  const level = book.priceUsd >= 30 ? "Advanced" : book.priceUsd >= 18 ? "Intermediate" : "Beginner";
+  const level = book.pages >= 220 ? "Advanced" : book.pages >= 180 ? "Intermediate" : "Beginner";
   return { chapters, readTime, quizzes, level };
 }
 
 export function BookCard({ book }: { book: Book }) {
-  const { format } = useCurrency();
+  const { formatWithDiscount } = useCurrency();
+  const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const meta = bookMeta(book);
 
   return (
@@ -79,8 +80,22 @@ export function BookCard({ book }: { book: Book }) {
 
         {/* Footer */}
         <div className="mt-6 flex items-center justify-between border-t border-ink/5 pt-6">
-          <span className="font-display text-2xl font-bold tracking-tight text-ink">
-            {format(book.priceNgn, book.priceUsd)}
+          <span className="flex flex-col">
+            <span className="flex items-center gap-2">
+              <span className="font-display text-2xl font-bold tracking-tight text-ink">
+                {price.price}
+              </span>
+              {price.percent > 0 && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                  {price.percent}% off
+                </span>
+              )}
+            </span>
+            {price.original && (
+              <span className="text-xs font-semibold text-muted-foreground line-through">
+                {price.original}
+              </span>
+            )}
           </span>
           <span className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-6 py-3 text-sm font-bold text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
             View course

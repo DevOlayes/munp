@@ -23,7 +23,8 @@ export const Route = createFileRoute("/checkout/$slug")({
 
 function CheckoutPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
-  const { currency, format } = useCurrency();
+  const { currency, formatWithDiscount } = useCurrency();
+  const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const [method, setMethod] = useState<"opay" | "card">(currency === "NGN" ? "opay" : "card");
   const [granted, setGranted] = useState<Entitlement | null>(null);
 
@@ -85,7 +86,15 @@ function CheckoutPage() {
         <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Complete your purchase</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           You're buying <span className="font-semibold text-ink">{book.title}</span> for{" "}
-          <span className="font-semibold text-accent">{format(book.priceNgn, book.priceUsd)}</span>.
+          <span className="font-semibold text-accent">{price.price}</span>
+          {price.original && (
+            <>
+              {" "}
+              <span className="text-muted-foreground line-through">{price.original}</span>{" "}
+              <span className="font-semibold text-accent">({price.percent}% off)</span>
+            </>
+          )}
+          .
         </p>
 
         <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
