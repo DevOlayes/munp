@@ -27,12 +27,20 @@ function CheckoutPage() {
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
 
   const onPay = async () => {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+      setError("Please enter a valid email — your access code is tied to it.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const { link } = await createFlutterwavePayment({ data: { slug: book.slug } });
+      const { link } = await createFlutterwavePayment({
+        data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
+      });
       window.location.href = link;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
