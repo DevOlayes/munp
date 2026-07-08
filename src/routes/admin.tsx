@@ -13,6 +13,8 @@ import {
 } from "@/lib/entitlements";
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
+import { COURSES } from "@/data/courses";
+import { summariseCourse, type CourseSummary } from "@/lib/course/analytics";
 import type { BookManifest, TocChapter } from "@/lib/reader/manifest";
 import {
   BRAND_FONTS,
