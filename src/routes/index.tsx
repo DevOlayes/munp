@@ -57,7 +57,7 @@ function HomePage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
-            New release — AI Agency in 30 Days
+            Now available — AI Side Hustle Starter
           </div>
 
           <div className="mx-auto max-w-3xl text-center">
