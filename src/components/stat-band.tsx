@@ -28,7 +28,7 @@ export function StatBand() {
       key: "rating",
       value: stats.avgRating.toFixed(1),
       label: "Avg rating",
-      icon: <DotRating value={stats.avgRating} />,
+      icon: <StarRating rating={stats.avgRating} size={16} />,
     },
     {
       key: "countries",
