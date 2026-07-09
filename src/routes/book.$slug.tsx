@@ -274,6 +274,41 @@ function BookPage() {
       <WhatsappCTA />
       <SiteFooter />
       <LiveTicker />
+
+      {/* Mobile sticky action bar — keeps Buy / Preview clear on small screens */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <Link
+            to="/checkout/$slug"
+            params={{ slug: book.slug }}
+            className="flex-1 rounded-full bg-accent px-5 py-3 text-center text-sm font-bold text-accent-foreground shadow-lg shadow-accent/25"
+          >
+            Buy now — {price.price}
+          </Link>
+          {hasCourse(book.slug) ? (
+            <Link
+              to="/learn/$slug"
+              params={{ slug: book.slug }}
+              className="shrink-0 rounded-full border border-accent/30 bg-accent-soft px-5 py-3 text-sm font-semibold text-accent"
+            >
+              Preview
+            </Link>
+          ) : (
+            book.reader && (
+              <Link
+                to="/read/$bookId"
+                params={{ bookId: book.slug }}
+                className="shrink-0 rounded-full border border-accent/30 bg-accent-soft px-5 py-3 text-sm font-semibold text-accent"
+              >
+                Read demo
+              </Link>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Spacer so sticky bar doesn't cover footer content on mobile */}
+      <div className="h-20 lg:hidden" />
     </div>
   );
 }
