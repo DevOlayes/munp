@@ -8,6 +8,9 @@ import { BookCover } from "@/components/book-cover";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { useCurrency } from "@/lib/currency";
+import { StarRating } from "@/components/star-rating";
+import { BookReviews } from "@/components/book-reviews";
+import { Lock } from "lucide-react";
 
 export const Route = createFileRoute("/book/$slug")({
   loader: ({ params }) => {
