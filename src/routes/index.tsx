@@ -144,12 +144,16 @@ function HomePage() {
       </section>
 
 
-      <TestimonialWall />
-      <WhatsappCTA />
+      <Suspense fallback={null}>
+        <TestimonialWall />
+        <WhatsappCTA />
+      </Suspense>
       <Faq items={SITE_FAQS} />
 
       <SiteFooter />
-      <LiveTicker />
+      <Suspense fallback={null}>
+        <LiveTicker />
+      </Suspense>
     </div>
   );
 }
