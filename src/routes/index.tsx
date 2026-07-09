@@ -1,14 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { BOOKS, CATEGORIES, SITE_FAQS, type BookCategory } from "@/data/books";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { LiveTicker } from "@/components/live-ticker";
 import { BookCard } from "@/components/book-card";
-import { TestimonialWall } from "@/components/testimonial-wall";
-import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { StatBand } from "@/components/stat-band";
+
+// Below-the-fold widgets — deferred so the first paint ships less JS.
+const TestimonialWall = lazy(() =>
+  import("@/components/testimonial-wall").then((m) => ({ default: m.TestimonialWall })),
+);
+const WhatsappCTA = lazy(() =>
+  import("@/components/whatsapp-cta").then((m) => ({ default: m.WhatsappCTA })),
+);
+const LiveTicker = lazy(() =>
+  import("@/components/live-ticker").then((m) => ({ default: m.LiveTicker })),
+);
 
 
 export const Route = createFileRoute("/")({
