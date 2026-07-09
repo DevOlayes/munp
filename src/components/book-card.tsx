@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Book, BookCategory } from "@/data/books";
 import { useCurrency } from "@/lib/currency";
+import { StarRating } from "@/components/star-rating";
 import topicAi from "@/assets/topic-ai.jpg";
 import topicMoney from "@/assets/topic-money.jpg";
 import topicMindset from "@/assets/topic-mindset.jpg";
