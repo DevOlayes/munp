@@ -137,11 +137,7 @@ function BookPage() {
             <p className="mb-8 text-xl text-muted-foreground text-pretty">{book.hook}</p>
 
             <div className="mb-8 flex items-center gap-3">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className={`size-3 rounded-full ${i < Math.round(book.rating) ? "bg-accent" : "bg-border"}`} />
-                ))}
-              </div>
+              <StarRating rating={book.rating} size={18} />
               <span className="text-sm text-muted-foreground">
                 {book.rating.toFixed(1)} · {book.reviewCount.toLocaleString()} reviews · {book.sold.toLocaleString()} sold
               </span>
