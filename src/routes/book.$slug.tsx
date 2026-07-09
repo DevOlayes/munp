@@ -211,7 +211,7 @@ function BookPage() {
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">What's inside</p>
             <h2 className="mb-8 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
-              No fluff. Every module earns its place.
+              Everything here is stuff you'll actually use.
             </h2>
             <p className="text-muted-foreground text-pretty">{book.description}</p>
           </div>
