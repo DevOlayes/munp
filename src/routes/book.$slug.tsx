@@ -85,6 +85,37 @@ function BookPage() {
   const { formatWithDiscount } = useCurrency();
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
 
+  if (book.comingSoon) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto grid max-w-2xl place-items-center px-6 py-32 text-center">
+          <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-accent-soft">
+            <Lock className="size-7 text-accent" />
+          </div>
+          <span className="mt-6 rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-background">
+            Coming soon
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
+            {book.title}
+          </h1>
+          <p className="mt-4 text-lg text-muted-foreground text-pretty">{book.hook}</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            We're still putting this one together. It'll be available to buy and read very soon.
+          </p>
+          <Link
+            to="/"
+            className="mt-8 inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
+          >
+            Browse available books
+          </Link>
+        </div>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
