@@ -24,7 +24,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "EarnAiWay — AI & Money E-books" },
       {
         property: "og:description",
-        content: "Assets for the digital age. Real systems, no fluff.",
+        content: "Practical playbooks for the digital age — real systems you can put to work today.",
       },
       { property: "og:url", content: "/" },
     ],
