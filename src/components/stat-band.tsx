@@ -1,20 +1,7 @@
 import { useEffect, useState } from "react";
 import { ShoppingBag, Users, Globe } from "lucide-react";
 import { getSiteStats, SITE_STATS_BASELINE, type SiteStats } from "@/lib/site-stats";
-
-/** Circular-dot rating (the "balls" style used on the book page). */
-function DotRating({ value }: { value: number }) {
-  return (
-    <div className="flex gap-1" aria-label={`${value.toFixed(1)} out of 5`}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <span
-          key={i}
-          className={`size-2.5 rounded-full ${i < Math.round(value) ? "bg-accent" : "bg-border"}`}
-        />
-      ))}
-    </div>
-  );
-}
+import { StarRating } from "@/components/star-rating";
 
 /** Homepage social-proof band. Baseline renders on SSR; live add-ons hydrate in. */
 export function StatBand() {
