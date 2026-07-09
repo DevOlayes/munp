@@ -43,3 +43,40 @@ export function addReview(input: { name: string; role: string; quote: string }):
   }
   return getReviews();
 }
+
+// ---- Per-book reviews (buyer submissions on a book page) ----
+function bookKey(slug: string) {
+  return `earnaiway:reviews:book:${slug}`;
+}
+
+function readBook(slug: string): Review[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(bookKey(slug));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as Review[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Buyer-submitted reviews for a single book, newest first. */
+export function getBookReviews(slug: string): Review[] {
+  return readBook(slug);
+}
+
+/** Persist a buyer review for a book (marked verified) and return updated list. */
+export function addBookReview(
+  slug: string,
+  input: { name: string; role: string; quote: string },
+): Review[] {
+  const review: Review = { ...input, verified: true };
+  const next = [review, ...readBook(slug)];
+  try {
+    window.localStorage.setItem(bookKey(slug), JSON.stringify(next));
+  } catch {
+    /* noop */
+  }
+  return next;
+}
