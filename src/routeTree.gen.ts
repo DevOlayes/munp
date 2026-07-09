@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as RecoverRouteImport } from './routes/recover'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -23,6 +24,11 @@ import { Route as LearnSlugNodeIdRouteImport } from './routes/learn.$slug.$nodeI
 import { Route as CheckoutSlugVerifyRouteImport } from './routes/checkout.$slug.verify'
 import { Route as ApiPublicFlutterwaveWebhookRouteImport } from './routes/api/public/flutterwave-webhook'
 
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecoverRoute = RecoverRouteImport.update({
   id: '/recover',
   path: '/recover',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
+  '/start': typeof StartRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/learn/$slug': typeof LearnSlugRouteWithChildren
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
+  '/start': typeof StartRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/read/$bookId': typeof ReadBookIdRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/recover': typeof RecoverRoute
+  '/start': typeof StartRoute
   '/book/$slug': typeof BookSlugRoute
   '/checkout/$slug': typeof CheckoutSlugRouteWithChildren
   '/learn/$slug': typeof LearnSlugRouteWithChildren
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/recover'
+    | '/start'
     | '/book/$slug'
     | '/checkout/$slug'
     | '/learn/$slug'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/recover'
+    | '/start'
     | '/book/$slug'
     | '/checkout/$slug'
     | '/read/$bookId'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/recover'
+    | '/start'
     | '/book/$slug'
     | '/checkout/$slug'
     | '/learn/$slug'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   LoginRoute: typeof LoginRoute
   RecoverRoute: typeof RecoverRoute
+  StartRoute: typeof StartRoute
   BookSlugRoute: typeof BookSlugRoute
   CheckoutSlugRoute: typeof CheckoutSlugRouteWithChildren
   LearnSlugRoute: typeof LearnSlugRouteWithChildren
@@ -197,6 +210,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recover': {
       id: '/recover'
       path: '/recover'
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   LoginRoute: LoginRoute,
   RecoverRoute: RecoverRoute,
+  StartRoute: StartRoute,
   BookSlugRoute: BookSlugRoute,
   CheckoutSlugRoute: CheckoutSlugRouteWithChildren,
   LearnSlugRoute: LearnSlugRouteWithChildren,
@@ -332,13 +353,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

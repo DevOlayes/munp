@@ -8,6 +8,9 @@ import { BookCover } from "@/components/book-cover";
 import { WhatsappCTA } from "@/components/whatsapp-cta";
 import { Faq } from "@/components/faq";
 import { useCurrency } from "@/lib/currency";
+import { StarRating } from "@/components/star-rating";
+import { BookReviews } from "@/components/book-reviews";
+import { Lock } from "lucide-react";
 
 export const Route = createFileRoute("/book/$slug")({
   loader: ({ params }) => {
@@ -82,6 +85,37 @@ function BookPage() {
   const { formatWithDiscount } = useCurrency();
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
 
+  if (book.comingSoon) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto grid max-w-2xl place-items-center px-6 py-32 text-center">
+          <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-accent-soft">
+            <Lock className="size-7 text-accent" />
+          </div>
+          <span className="mt-6 rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-background">
+            Coming soon
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
+            {book.title}
+          </h1>
+          <p className="mt-4 text-lg text-muted-foreground text-pretty">{book.hook}</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            We're still putting this one together. It'll be available to buy and read very soon.
+          </p>
+          <Link
+            to="/"
+            className="mt-8 inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
+          >
+            Browse available books
+          </Link>
+        </div>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -103,11 +137,7 @@ function BookPage() {
             <p className="mb-8 text-xl text-muted-foreground text-pretty">{book.hook}</p>
 
             <div className="mb-8 flex items-center gap-3">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className={`size-3 rounded-full ${i < Math.round(book.rating) ? "bg-accent" : "bg-border"}`} />
-                ))}
-              </div>
+              <StarRating rating={book.rating} size={18} />
               <span className="text-sm text-muted-foreground">
                 {book.rating.toFixed(1)} · {book.reviewCount.toLocaleString()} reviews · {book.sold.toLocaleString()} sold
               </span>
@@ -181,7 +211,7 @@ function BookPage() {
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">What's inside</p>
             <h2 className="mb-8 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
-              No fluff. Every module earns its place.
+              Everything here is stuff you'll actually use.
             </h2>
             <p className="text-muted-foreground text-pretty">{book.description}</p>
           </div>
@@ -217,40 +247,8 @@ function BookPage() {
       </section>
 
       {/* Testimonials */}
-      {book.testimonials.length > 0 && (
-        <section className="border-t border-border py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-accent">Reader signal</p>
-            <h2 className="mb-12 font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
-              What readers say.
-            </h2>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {book.testimonials.map((t) => (
-                <figure
-                  key={t.name}
-                  className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-                >
-                  <blockquote className="text-foreground text-pretty">"{t.quote}"</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-                      {t.name.split(" ").map((s) => s[0]).join("")}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{t.name}</p>
-                      <p className="text-xs text-muted-foreground">{t.role}</p>
-                    </div>
-                    {t.verified && (
-                      <span className="ml-auto rounded-full bg-accent-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent">
-                        Verified
-                      </span>
-                    )}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <BookReviews book={book} />
+
 
       {/* Final CTA strip */}
       <section className="border-t border-border py-16">
@@ -276,6 +274,41 @@ function BookPage() {
       <WhatsappCTA />
       <SiteFooter />
       <LiveTicker />
+
+      {/* Mobile sticky action bar — keeps Buy / Preview clear on small screens */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <Link
+            to="/checkout/$slug"
+            params={{ slug: book.slug }}
+            className="flex-1 rounded-full bg-accent px-5 py-3 text-center text-sm font-bold text-accent-foreground shadow-lg shadow-accent/25"
+          >
+            Buy now — {price.price}
+          </Link>
+          {hasCourse(book.slug) ? (
+            <Link
+              to="/learn/$slug"
+              params={{ slug: book.slug }}
+              className="shrink-0 rounded-full border border-accent/30 bg-accent-soft px-5 py-3 text-sm font-semibold text-accent"
+            >
+              Preview
+            </Link>
+          ) : (
+            book.reader && (
+              <Link
+                to="/read/$bookId"
+                params={{ bookId: book.slug }}
+                className="shrink-0 rounded-full border border-accent/30 bg-accent-soft px-5 py-3 text-sm font-semibold text-accent"
+              >
+                Read demo
+              </Link>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Spacer so sticky bar doesn't cover footer content on mobile */}
+      <div className="h-20 lg:hidden" />
     </div>
   );
 }

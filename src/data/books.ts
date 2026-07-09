@@ -22,6 +22,8 @@ export interface Book {
   reviewCount: number;
   sold: number;
   featured: boolean;
+  /** When true the book has no content yet — shown as locked "Coming soon". */
+  comingSoon?: boolean;
   // Cover style — we render text-based covers with a gradient palette per book
   // so the storefront looks real before real artwork ships.
   cover: {
@@ -244,6 +246,7 @@ export const BOOKS: Book[] = [
     reviewCount: 210,
     sold: 2100,
     featured: true,
+    comingSoon: true,
     cover: {
       palette: ["from-emerald-800", "to-zinc-950"],
       accent: "bg-emerald-400/30",
@@ -292,6 +295,7 @@ export const BOOKS: Book[] = [
     reviewCount: 430,
     sold: 430,
     featured: false,
+    comingSoon: true,
     cover: {
       palette: ["from-green-900", "to-zinc-950"],
       accent: "bg-green-500/30",
@@ -339,6 +343,7 @@ export const BOOKS: Book[] = [
     reviewCount: 92,
     sold: 920,
     featured: true,
+    comingSoon: true,
     cover: {
       palette: ["from-zinc-700", "to-zinc-950"],
       accent: "bg-zinc-300/20",
@@ -374,7 +379,7 @@ export const BOOKS: Book[] = [
     subtitle: "Step-by-step launch guide",
     hook: "30 days. One AI service. Real money in.",
     description:
-      "A day-by-day calendar for launching a profitable AI service agency in 30 days. Niche selection, service definition, outreach, delivery, and the first paying client — all laid out, no fluff.",
+      "A day-by-day calendar for launching a profitable AI service agency in 30 days. Niche selection, service definition, outreach, delivery, and the first paying client — laid out day by day so you always know the next step.",
     author: "Editorial Team",
     category: "ai",
     priceNgn: 9900,
@@ -386,6 +391,7 @@ export const BOOKS: Book[] = [
     reviewCount: 150,
     sold: 1500,
     featured: false,
+    comingSoon: true,
     cover: {
       palette: ["from-emerald-700", "to-zinc-950"],
       accent: "bg-emerald-400/40",
