@@ -17,23 +17,70 @@ export const Route = createFileRoute("/start")({
     const book = getBookBySlug(SLUG)!;
     return { book };
   },
-  head: () => ({
-    meta: [
-      { title: "Make $500+/month with AI — no skills needed | AI Side Hustle Starter" },
-      {
-        name: "description",
-        content:
-          "The complete beginner's guide to earning $500+/month with AI using only free tools. No tech skills, just your phone and 45 minutes a day.",
-      },
-      { property: "og:title", content: "Make $500+/month with AI — even with zero skills" },
-      {
-        property: "og:description",
-        content: "Free AI tools. No experience. A clear 30-day plan you can follow from your phone.",
-      },
-      { property: "og:type", content: "product" },
-      { name: "robots", content: "index,follow" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const book = loaderData?.book;
+    const title =
+      "How beginners make $500+/month with AI — no skills | AI Side Hustle Starter";
+    const description =
+      "How complete beginners are making $500+/month with AI using only free tools — no tech skills, no laptop, just a phone and 45 minutes a day. Follow a clear 30-day plan.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: "How beginners are making $500+/month with AI — no skills needed" },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: PAGE_URL },
+        { property: "og:image", content: OG_IMAGE },
+        { property: "og:image:alt", content: "AI Side Hustle Starter — earn with AI from your phone" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "How beginners are making $500+/month with AI — no skills needed" },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: OG_IMAGE },
+        { name: "robots", content: "index,follow" },
+      ],
+      links: [{ rel: "canonical", href: PAGE_URL }],
+      scripts: book
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Product",
+                name: book.title,
+                description: book.description,
+                image: OG_IMAGE,
+                brand: { "@type": "Brand", name: "EarnAIway" },
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: book.rating,
+                  reviewCount: book.reviewCount,
+                },
+                offers: {
+                  "@type": "Offer",
+                  price: book.priceUsd,
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                  url: PAGE_URL,
+                },
+              }),
+            },
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: book.faqs.map((f) => ({
+                  "@type": "Question",
+                  name: f.q,
+                  acceptedAnswer: { "@type": "Answer", text: f.a },
+                })),
+              }),
+            },
+          ]
+        : [],
+    };
+  },
   component: StartLanding,
 });
 
