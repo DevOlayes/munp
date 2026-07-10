@@ -9,7 +9,7 @@ import startHero from "@/assets/start-hero.jpg";
 
 const SLUG = "ai-side-hustle-starter";
 const OG_IMAGE =
-  "https://earnaiway.com/__l5e/assets-v1/2e82d296-8d18-4fad-999f-e705aa6579d8/start-hero.jpg";
+  "https://earnaiway.com/__l5e/assets-v1/0ed395c9-5632-4bae-bd43-c061301c8d78/start-hero.jpg";
 const PAGE_URL = "https://earnaiway.com/start";
 
 export const Route = createFileRoute("/start")({
