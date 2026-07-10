@@ -1,53 +1,58 @@
-# Plan — 6 improvements
+# /start page: headline, hero image, TikTok optimization & SEO
 
-## 1. Real 5-star ratings with a gradient fill
+Goal: make `/start` convert cold TikTok traffic — a stronger headline, one bold cartoon hero image that doubles as the TikTok ad cover, visual uniformity with the actual course, and strong SEO for both AI and web search. Plus a downloadable (and optionally animated) version of the image.
 
-Right now ratings use plain circular dots (`book.$slug.tsx`) and a single filled star (`book-card.tsx`).
+## 1. Headline — blend the two versions
 
-- Add a reusable `src/components/star-rating.tsx`: renders 5 star SVGs, filled proportionally to the rating (e.g. 4.9 → 4.9 stars) using a horizontal clip so partial stars show. The fill uses a theme-color gradient (accent → indigo) via an SVG `linearGradient`, so the color flows across the lit portion of the stars.
-- Use it on the book detail page (replace the dot row, keep the "4.9 · 312 reviews · 3,120 sold" text) and in the book card (replace the single star next to the number).
+You gave two:
+- A: "Make $500+/month with AI — even if you have zero skills."
+- B: "AI Side Hustle Starter — how complete beginners are making $500+/month without any tech skills."
 
-## 2. Lock unfinished e-books with a "Coming soon" tag
+Proposed final (blends both, keeps the specific + credible "beginners are already doing it" angle):
 
-Content-ready titles today: **AI Side Hustle Starter**, **The AI Income Blueprint**, **Quiet Money**. The rest (**Prompt to Profit**, **The Naira Compound**, **Cashflow OS**, **AI Agency in 30 Days**) are placeholders.
+> **"How complete beginners are making $500+/month with AI — no skills, no laptop, just a phone."**
 
-- Add a `comingSoon` flag on those four books in `src/data/books.ts` (data-driven, easy to flip on later).
-- In `book-card.tsx`: coming-soon cards show a lock icon + "Coming soon" badge, a dimmed cover, no price/CTA, and are non-clickable (render as a `div`, not a `Link`).
-- On `book.$slug.tsx`: if someone reaches a coming-soon book directly, show a locked state instead of the buy button.
-- Remove the "New release — AI Agency in 30 Days" banner on the homepage hero (that title is coming soon).
+Subhead stays outcome-focused: free tools, ~45 min/day, clear 30-day plan.
+I'll update the hero `<h1>`, the `og:title`/`twitter:title`, and keep the italic indigo accent on "$500+/month".
 
-## 3. Buyers can easily drop a review
+## 2. Cartoon hero image (TikTok ad cover)
 
-- On `book.$slug.tsx`, add an inline review form under "What readers say" that only appears for buyers (via `hasEntitlement(book.slug)`), pre-tagged **Verified buyer**. Reuses the existing local review store (`src/lib/reviews.ts`), keyed per book so each book shows its own reviews.
-- Keep the existing homepage `TestimonialWall` form for general submissions.
-- Copy stays warm and human (no "submissions are reviewed" legalese unless you want it).
+Generate one bold, captivating **cartoon/illustration** built for a phone screen:
+- Concept: a relatable young beginner on their phone with money/AI sparkle motifs, upbeat and aspirational, on-brand indigo (#4f46e5) + soft indigo wash palette, big readable focal point (works as a thumbnail at TikTok size).
+- Generated at a vertical **9:16 crop** so it works as a native TikTok ad cover, plus placed in the `/start` hero.
+- Saved into `src/assets` and imported into `start.tsx` hero (replaces the current text-only hero area with the image + headline).
 
-## 4. Replace AI-sounding copy with natural language
+## 3. Uniformity with the course
 
-Sweep the catalog/detail pages and data for robotic phrases — chiefly **"No fluff"** (book detail heading, homepage og text, book descriptions) — and rewrite them to read like a person wrote them. Examples: "No fluff. Every module earns its place." → "Everything here is stuff you'll actually use." Same treatment for "no fluff" inside `whatsInside`/descriptions.
+So buyers aren't confused after purchase, the **same illustration style** is applied to the `ai-side-hustle-starter` book cover (`src/assets/covers/ai-side-hustle-starter.jpg`) — I'll regenerate that cover in the matching cartoon style so `/start`, the storefront card, the book page, and the course all feel like one product.
 
-## 5. Faster load
+## 4. Downloadable image for your TikTok ad
 
-- Lazy-load below-the-fold, non-critical widgets (`LiveTicker`, `TestimonialWall`, `WhatsappCTA`) with `React.lazy` + `Suspense` so the first paint ships less JS.
-- Add `fetchpriority="high"` + preload for the hero/LCP image on the landing route, and confirm all catalog images keep `loading="lazy"` (cards already do).
-- Enable `vite-imagetools` and serve cover/topic art as WebP to cut image weight.
-- Defer the ping-dot animation work already present; no layout changes.
+I'll also export the hero art (and a clean 9:16 ad-cover version, no page chrome) to `/mnt/documents` so you can download it directly and drop it into your TikTok ad. I'll surface it as a downloadable artifact in chat.
 
-## 6. TikTok landing page for AI Side Hustle Starter
+## 5. Optional animation
 
-New route `src/routes/start.tsx` (URL `/start`) — a standalone, conversion-focused page (its own `head()` metadata, not shown in main nav):
+If you want the "edge": generate a short **5s animated MP4** from the hero image (subtle motion — floating phone, sparkle, gentle zoom) sized 9:16 for TikTok, delivered to `/mnt/documents` for download. This is optional and uses extra credits — I'll only do it if you say yes (see question below).
 
-- **Hero headline** built around your ad angle: *"Make $500+/month with AI — even with zero skills, using free tools."* Subhead reinforces phone-only, beginner-friendly, 45 min/day.
-- Sections: outcome promise, what's inside, who it's for, star rating + a few reviews, FAQ, strong repeated CTA.
-- **Per-visitor 7-day countdown**: on first visit we store a timestamp in `localStorage` (`earnaiway:start-timer`). The timer counts down from 7 days. On revisit it computes remaining time from the stored start; when it hits zero it silently resets to a new 7-day window (so the offer is always "ending soon"). While active, price shows **₦5,500 (40% off)** struck against **₦9,200**; visually urgent banner.
-- All CTAs route to `"/checkout/$slug"` with `slug: "ai-side-hustle-starter"` so convinced visitors go straight to payment.
-- **Mobile CTA clarity**: sticky bottom bar on small screens with a clear primary **Buy now — ₦5,500** and a secondary **Preview** button, so the two actions are never confused. This same sticky-bar pattern is also added to `book.$slug.tsx` mobile view.
+## 6. TikTok conversion optimization (on `/start`)
 
-## Technical notes
-- New files: `src/components/star-rating.tsx`, `src/routes/start.tsx`. The timer is client-only (guarded for SSR).
-- `comingSoon` is optional on the `Book` type; existing books default to available.
-- Reviews remain localStorage-backed (per the earlier stateless approach); no backend needed. When Lovable Cloud is later enabled we can move reviews + entitlements server-side.
-- Price figures (₦5,500 / ₦9,200) come from the existing `ai-side-hustle-starter` data, so currency conversion for non-NGN visitors still works via `useCurrency`.
+- Tighten above-the-fold: hero image + headline + rating + price + one primary CTA visible immediately (TikTok users decide in ~2s).
+- Keep the per-visitor 7-day countdown and the sticky mobile buy bar (already built) — ensure the CTA and price are unmistakable on mobile.
+- Fast first paint: the hero image gets `fetchpriority="high"` + preload; everything below stays lazy.
 
-## Scope / credits note
-This is a large batch. If credits run short, the suggested build order is: (1) stars, (2) coming-soon locks, (3) copy cleanup, (4) buyer reviews, (5) landing page + timer + mobile CTA, (6) performance — so the highest-impact storefront fixes land first and the landing page (biggest single piece) can be finished in a follow-up if needed.
+## 7. SEO (AI search + web search)
+
+On the `/start` route `head()`:
+- Self-referencing `canonical` + `og:url` (`https://earnaiway.com/start`).
+- `og:image` / `twitter:image` set to the new hero art (absolute https URL) with `twitter:card = summary_large_image` — so shared links show the cartoon.
+- Add **Product + Offer JSON-LD** (price, currency, availability, rating/reviewCount) and a **FAQPage JSON-LD** from the book's FAQs — this is what AI search engines and Google rich results read.
+- Keep the descriptive, keyword-natural title/description already in place, updated to match the new headline.
+
+## Files
+- `src/routes/start.tsx` — headline, hero image, JSON-LD, canonical/og:image, preload.
+- `src/assets/` — new hero illustration.
+- `src/assets/covers/ai-side-hustle-starter.jpg` — regenerated matching cover.
+- `/mnt/documents/` — downloadable hero + 9:16 ad cover (+ optional MP4).
+
+## One thing to confirm
+Do you want the **animated MP4** version too (extra credits), or just the static image for now?
