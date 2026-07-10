@@ -9,7 +9,7 @@ import startHero from "@/assets/start-hero.jpg";
 
 const SLUG = "ai-side-hustle-starter";
 const OG_IMAGE =
-  "https://earnaiway.com/__l5e/assets-v1/2e82d296-8d18-4fad-999f-e705aa6579d8/start-hero.jpg";
+  "https://earnaiway.com/__l5e/assets-v1/0ed395c9-5632-4bae-bd43-c061301c8d78/start-hero.jpg";
 const PAGE_URL = "https://earnaiway.com/start";
 
 export const Route = createFileRoute("/start")({
@@ -27,14 +27,14 @@ export const Route = createFileRoute("/start")({
       meta: [
         { title },
         { name: "description", content: description },
-        { property: "og:title", content: "How beginners are making $500+/month with AI — no skills needed" },
+        { property: "og:title", content: "How beginners are making $500+/month with AI — no tech skills needed" },
         { property: "og:description", content: description },
         { property: "og:type", content: "product" },
         { property: "og:url", content: PAGE_URL },
         { property: "og:image", content: OG_IMAGE },
         { property: "og:image:alt", content: "AI Side Hustle Starter — earn with AI from your phone" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "How beginners are making $500+/month with AI — no skills needed" },
+        { name: "twitter:title", content: "How beginners are making $500+/month with AI — no tech skills needed" },
         { name: "twitter:description", content: description },
         { name: "twitter:image", content: OG_IMAGE },
         { name: "robots", content: "index,follow" },
@@ -174,7 +174,7 @@ function StartLanding() {
             />
           </div>
           <h1 className="font-display text-4xl font-bold leading-[1.02] tracking-tight text-balance text-ink sm:text-5xl md:text-6xl">
-            How beginners are making <span className="italic text-accent">$500+/month</span> with AI — no skills, no laptop, just a phone.
+            How beginners are making <span className="italic text-accent">$500+/month</span> with AI — no tech skills.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
             A step-by-step guide to earning with free AI tools — from your phone, in about 45 minutes a
