@@ -5,8 +5,12 @@ import { useCurrency } from "@/lib/currency";
 import { StarRating } from "@/components/star-rating";
 import { BrandLogo } from "@/components/brand-logo";
 import { getStartRemaining, type Remaining } from "@/lib/offer-timer";
+import startHero from "@/assets/start-hero.jpg";
 
 const SLUG = "ai-side-hustle-starter";
+const OG_IMAGE =
+  "https://earnaiway.com/__l5e/assets-v1/2e82d296-8d18-4fad-999f-e705aa6579d8/start-hero.jpg";
+const PAGE_URL = "https://earnaiway.com/start";
 
 export const Route = createFileRoute("/start")({
   loader: () => {
