@@ -162,12 +162,23 @@ function StartLanding() {
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/10 bg-accent-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent">
             No skills · Free AI tools · Phone only
           </div>
+          <div className="mx-auto mb-8 max-w-[320px] sm:max-w-[380px]">
+            <img
+              src={startHero}
+              alt="Young beginner earning money with AI from a phone"
+              width={1088}
+              height={1920}
+              fetchPriority="high"
+              decoding="async"
+              className="mx-auto w-full rounded-3xl border border-ink/10 shadow-xl animate-fade-in"
+            />
+          </div>
           <h1 className="font-display text-4xl font-bold leading-[1.02] tracking-tight text-balance text-ink sm:text-5xl md:text-6xl">
-            Make <span className="italic text-accent">$500+/month</span> with AI — even if you have zero skills.
+            How beginners are making <span className="italic text-accent">$500+/month</span> with AI — no skills, no laptop, just a phone.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
-            A step-by-step beginner's guide to earning with free AI tools — from your phone, in about
-            45 minutes a day. No laptop. No experience. Just a clear plan you can start today.
+            A step-by-step guide to earning with free AI tools — from your phone, in about 45 minutes a
+            day. No experience needed. Just a clear 30-day plan you can start today.
           </p>
 
           <div className="mt-8 flex items-center justify-center gap-3">
