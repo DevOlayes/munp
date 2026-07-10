@@ -174,7 +174,7 @@ function StartLanding() {
             />
           </div>
           <h1 className="font-display text-4xl font-bold leading-[1.02] tracking-tight text-balance text-ink sm:text-5xl md:text-6xl">
-            How beginners are making <span className="italic text-accent">$500+/month</span> with AI — no skills, no laptop, just a phone.
+            How beginners are making <span className="italic text-accent">$500+/month</span> with AI — no tech skills.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty sm:text-xl">
             A step-by-step guide to earning with free AI tools — from your phone, in about 45 minutes a
