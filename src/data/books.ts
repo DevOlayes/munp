@@ -98,6 +98,20 @@ export const BOOKS: Book[] = [
           "I offered $25 resume rewrites and was fully booked in four days. This is the first guide that actually told me what to do.",
         verified: true,
       },
+      {
+        name: "Chidi A.",
+        role: "Student, part-time",
+        quote:
+          "I did it all from my phone between lectures. My third client became a monthly retainer — I cleared $540 last month.",
+        verified: true,
+      },
+      {
+        name: "Grace T.",
+        role: "Stay-at-home mum",
+        quote:
+          "No laptop, no experience, just the scripts in this guide. I landed two clients in my first week and haven't looked back.",
+        verified: true,
+      },
     ],
     faqs: [
       {
