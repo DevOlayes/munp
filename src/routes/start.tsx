@@ -235,6 +235,7 @@ function StartLanding() {
             <Link
               to="/checkout/$slug"
               params={{ slug: SLUG }}
+              onClick={() => onCtaClick("hero")}
               className="w-full max-w-sm rounded-xl bg-accent px-8 py-4 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
             >
               Get instant access →
