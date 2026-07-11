@@ -68,6 +68,12 @@ function VerifyPage() {
             accessId: result.accessCode || undefined,
             source: "purchase",
           });
+          track("Purchase", {
+            slug: book.slug,
+            contentName: book.title,
+            value: book.priceUsd,
+            currency: "USD",
+          });
           setState({ phase: "success", entitlement: ent });
         } else {
           setState({ phase: "failed", reason: result.reason || "Payment could not be verified." });
