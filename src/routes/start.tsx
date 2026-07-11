@@ -333,6 +333,7 @@ function StartLanding() {
           <Link
             to="/checkout/$slug"
             params={{ slug: SLUG }}
+            onClick={() => onCtaClick("final")}
             className="mt-8 inline-flex rounded-xl bg-accent px-8 py-4 text-lg font-bold text-accent-foreground transition-all hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
           >
             Buy now — {price.price}
