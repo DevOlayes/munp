@@ -916,8 +916,6 @@ function CourseAnalytics() {
   );
 }
 function SettingsTab() {
-  const [pass, setPass] = useState("");
-  const [saved, setSaved] = useState(false);
   return (
     <div className="space-y-8">
       <div>
@@ -942,33 +940,10 @@ function SettingsTab() {
       <div>
         <h2 className="text-lg font-semibold">Security</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Admin passphrase. Demo only — replace with Cloud config when ready.
+          The admin dashboard is protected by the server-side{" "}
+          <code className="text-zinc-300">ADMIN_DASHBOARD_PASSPHRASE</code> secret — the same one that
+          unlocks transaction history. To change it, update that secret in your project settings.
         </p>
-        <div className="mt-4 max-w-md rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-          <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">New admin passphrase</label>
-          <div className="mt-2 flex gap-2">
-            <input
-              type="password"
-              value={pass}
-              onChange={(e) => setPass(e.target.value)}
-              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
-            />
-            <button
-              onClick={async () => {
-                if (!pass.trim()) return;
-                const { setAdminPass } = await import("@/lib/entitlements");
-                setAdminPass(pass.trim());
-                setPass("");
-                setSaved(true);
-                setTimeout(() => setSaved(false), 1500);
-              }}
-              className="rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
-            >
-              {saved ? "Saved ✓" : "Save"}
-            </button>
-          </div>
-          <p className="mt-2 text-[10px] text-zinc-600">Default: <code>admin</code>. Stored in localStorage; this is demo gating only.</p>
-        </div>
       </div>
     </div>
   );
