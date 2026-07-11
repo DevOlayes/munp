@@ -148,6 +148,7 @@ function RootComponent() {
   // Apply any admin-tuned brand theme (colours / font / full-stop) on load.
   useEffect(() => {
     applyBrandTheme();
+    initPixels();
   }, []);
 
 
