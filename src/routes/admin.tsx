@@ -4,15 +4,19 @@ import { BOOKS, type Book } from "@/data/books";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   isAdminSignedIn,
-  signInAdmin,
   signOutAdmin,
+  markAdminSignedIn,
   listEntitlements,
   grantEntitlement,
   revokeEntitlement,
   type Entitlement,
 } from "@/lib/entitlements";
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
-import { listFlutterwaveTransactions, type FlwTransactionRow } from "@/lib/payments.functions";
+import {
+  listFlutterwaveTransactions,
+  verifyAdminPassphrase,
+  type FlwTransactionRow,
+} from "@/lib/payments.functions";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 import { COURSES } from "@/data/courses";
 import { summariseCourse, type CourseSummary } from "@/lib/course/analytics";
