@@ -5,6 +5,7 @@ import { useCurrency } from "@/lib/currency";
 import { StarRating } from "@/components/star-rating";
 import { BrandLogo } from "@/components/brand-logo";
 import { getStartRemaining, type Remaining } from "@/lib/offer-timer";
+import { captureUtm, track } from "@/lib/tracking";
 import startHero from "@/assets/start-hero.jpg";
 
 const SLUG = "ai-side-hustle-starter";
