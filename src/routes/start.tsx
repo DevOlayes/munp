@@ -5,6 +5,7 @@ import { useCurrency } from "@/lib/currency";
 import { StarRating } from "@/components/star-rating";
 import { BrandLogo } from "@/components/brand-logo";
 import { getStartRemaining, type Remaining } from "@/lib/offer-timer";
+import { captureUtm, track } from "@/lib/tracking";
 import startHero from "@/assets/start-hero.jpg";
 
 const SLUG = "ai-side-hustle-starter";
@@ -140,6 +141,36 @@ function StartLanding() {
   const { formatWithDiscount } = useCurrency();
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
 
+  // Landing engagement + traffic-source tracking.
+  useEffect(() => {
+    captureUtm();
+    track("ViewContent", { slug: SLUG, contentName: book.title, value: book.priceUsd, currency: "USD" });
+
+    const start = Date.now();
+    const fired = new Set<number>();
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - doc.clientHeight;
+      if (scrollable <= 0) return;
+      const pct = Math.round((doc.scrollTop / scrollable) * 100);
+      for (const mark of [25, 50, 75, 100]) {
+        if (pct >= mark && !fired.has(mark)) {
+          fired.add(mark);
+          track("Lead", { slug: SLUG, contentName: `scroll_${mark}` });
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      const seconds = Math.round((Date.now() - start) / 1000);
+      track("Lead", { slug: SLUG, contentName: "time_on_page", value: seconds });
+    };
+  }, [book.title, book.priceUsd]);
+
+  const onCtaClick = (where: string) =>
+    track("InitiateCheckout", { slug: SLUG, contentName: `cta_${where}`, value: book.priceUsd, currency: "USD" });
+
   return (
     <div className="min-h-screen bg-background pb-24 lg:pb-0">
       {/* Minimal header — no full nav, keep focus on the offer */}
@@ -204,6 +235,7 @@ function StartLanding() {
             <Link
               to="/checkout/$slug"
               params={{ slug: SLUG }}
+              onClick={() => onCtaClick("hero")}
               className="w-full max-w-sm rounded-xl bg-accent px-8 py-4 text-center text-lg font-bold text-accent-foreground transition-all duration-300 hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
             >
               Get instant access →
@@ -301,6 +333,7 @@ function StartLanding() {
           <Link
             to="/checkout/$slug"
             params={{ slug: SLUG }}
+            onClick={() => onCtaClick("final")}
             className="mt-8 inline-flex rounded-xl bg-accent px-8 py-4 text-lg font-bold text-accent-foreground transition-all hover:shadow-[8px_8px_0px_0px_#0f0f1a]"
           >
             Buy now — {price.price}
@@ -318,6 +351,7 @@ function StartLanding() {
         <Link
           to="/checkout/$slug"
           params={{ slug: SLUG }}
+          onClick={() => onCtaClick("sticky")}
           className="mx-auto flex max-w-xl items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/25"
         >
           Get instant access — {price.price}

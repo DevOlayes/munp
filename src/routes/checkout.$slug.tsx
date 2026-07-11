@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getBookBySlug } from "@/data/books";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useCurrency } from "@/lib/currency";
 import { createFlutterwavePayment } from "@/lib/payments.functions";
+import { track } from "@/lib/tracking";
 
 export const Route = createFileRoute("/checkout/$slug")({
   loader: ({ params }) => {
@@ -29,6 +30,25 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const emailFired = useRef(false);
+
+  // Reached the checkout page.
+  useEffect(() => {
+    track("InitiateCheckout", {
+      slug: book.slug,
+      contentName: book.title,
+      value: book.priceUsd,
+      currency: "USD",
+    });
+  }, [book.slug, book.title, book.priceUsd]);
+
+  const onEmailChange = (value: string) => {
+    setEmail(value);
+    if (!emailFired.current && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim())) {
+      emailFired.current = true;
+      track("Lead", { slug: book.slug, contentName: "email_entered" });
+    }
+  };
 
   const onPay = async () => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
@@ -37,6 +57,12 @@ function CheckoutPage() {
     }
     setLoading(true);
     setError(null);
+    track("AddPaymentInfo", {
+      slug: book.slug,
+      contentName: book.title,
+      value: book.priceUsd,
+      currency: "USD",
+    });
     try {
       const { link } = await createFlutterwavePayment({
         data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
@@ -97,7 +123,7 @@ function CheckoutPage() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => onEmailChange(e.target.value)}
                 placeholder="you@example.com"
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { verifyFlutterwavePayment } from "@/lib/payments.functions";
 import { grantEntitlement, type Entitlement } from "@/lib/entitlements";
+import { track } from "@/lib/tracking";
 
 interface VerifySearch {
   status?: string;
@@ -66,6 +67,12 @@ function VerifyPage() {
             bookSlug: book.slug,
             accessId: result.accessCode || undefined,
             source: "purchase",
+          });
+          track("Purchase", {
+            slug: book.slug,
+            contentName: book.title,
+            value: book.priceUsd,
+            currency: "USD",
           });
           setState({ phase: "success", entitlement: ent });
         } else {

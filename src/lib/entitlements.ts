@@ -12,8 +12,6 @@ export interface Entitlement {
 
 const KEY = "earnaiway:entitlements";
 const ADMIN_KEY = "earnaiway:admin:session";
-const ADMIN_PASS_KEY = "earnaiway:admin:pass";
-const DEFAULT_PASS = "admin"; // demo-only; replace with real auth when Cloud is on
 
 function read(): Entitlement[] {
   if (typeof window === "undefined") return [];
@@ -67,26 +65,17 @@ export function revokeEntitlement(accessId: string) {
   write(read().filter((e) => e.accessId !== accessId));
 }
 
-// ---- Admin session (demo passphrase gate) ----
-export function getAdminPass(): string {
-  if (typeof window === "undefined") return DEFAULT_PASS;
-  return window.localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_PASS;
-}
-
-export function setAdminPass(pass: string) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ADMIN_PASS_KEY, pass);
-}
-
+// ---- Admin session ----
+// The admin passphrase is verified SERVER-SIDE against the
+// ADMIN_DASHBOARD_PASSPHRASE secret (see verifyAdminPassphrase). This module
+// only tracks the unlocked flag for the current browser session.
 export function isAdminSignedIn(): boolean {
   if (typeof window === "undefined") return false;
   return window.sessionStorage.getItem(ADMIN_KEY) === "1";
 }
 
-export function signInAdmin(pass: string): boolean {
-  if (pass !== getAdminPass()) return false;
+export function markAdminSignedIn() {
   if (typeof window !== "undefined") window.sessionStorage.setItem(ADMIN_KEY, "1");
-  return true;
 }
 
 export function signOutAdmin() {

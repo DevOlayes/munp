@@ -4,15 +4,19 @@ import { BOOKS, type Book } from "@/data/books";
 import { BrandLogo } from "@/components/brand-logo";
 import {
   isAdminSignedIn,
-  signInAdmin,
   signOutAdmin,
+  markAdminSignedIn,
   listEntitlements,
   grantEntitlement,
   revokeEntitlement,
   type Entitlement,
 } from "@/lib/entitlements";
 import { listUploads, saveUpload, deleteUpload, type UploadMeta } from "@/lib/reader/uploads";
-import { listFlutterwaveTransactions, type FlwTransactionRow } from "@/lib/payments.functions";
+import {
+  listFlutterwaveTransactions,
+  verifyAdminPassphrase,
+  type FlwTransactionRow,
+} from "@/lib/payments.functions";
 import { summarise, type ReaderSummary } from "@/lib/reader/analytics";
 import { COURSES } from "@/data/courses";
 import { summariseCourse, type CourseSummary } from "@/lib/course/analytics";
@@ -51,26 +55,45 @@ function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [pass, setPass] = useState("");
   const [err, setErr] = useState("");
+  const [checking, setChecking] = useState(false);
   const [tab, setTab] = useState<Tab>("books");
 
   useEffect(() => {
     setAuthed(isAdminSignedIn());
   }, []);
 
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pass) return;
+    setChecking(true);
+    setErr("");
+    try {
+      const { ok } = await verifyAdminPassphrase({ data: { passphrase: pass } });
+      if (ok) {
+        markAdminSignedIn();
+        // Share the passphrase with the Transactions tab so it auto-unlocks.
+        window.sessionStorage.setItem(TXN_PASS_KEY, pass);
+        setAuthed(true);
+      } else {
+        setErr("Wrong passphrase.");
+      }
+    } catch {
+      setErr("Couldn't verify right now. Try again.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   if (!authed) {
     return (
       <div className="grid min-h-screen place-items-center bg-zinc-950 px-4">
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (signInAdmin(pass)) setAuthed(true);
-            else setErr("Wrong passphrase. Demo default: admin");
-          }}
+          onSubmit={submit}
           className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
         >
           <p className="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Admin</p>
           <h1 className="mt-2 text-2xl font-semibold text-zinc-100">Sign in</h1>
-          <p className="mt-1 text-xs text-zinc-500">Demo passphrase. Replace with real auth when Cloud is enabled.</p>
+          <p className="mt-1 text-xs text-zinc-500">Enter the admin dashboard passphrase.</p>
           <input
             autoFocus
             type="password"
@@ -80,8 +103,11 @@ function AdminPage() {
             className="mt-5 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
           />
           {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
-          <button className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950">
-            Enter
+          <button
+            disabled={checking}
+            className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+          >
+            {checking ? "Checking…" : "Enter"}
           </button>
           <Link to="/" className="mt-4 block text-center text-xs text-zinc-500 hover:text-zinc-300">
             ← Back to site
@@ -890,8 +916,6 @@ function CourseAnalytics() {
   );
 }
 function SettingsTab() {
-  const [pass, setPass] = useState("");
-  const [saved, setSaved] = useState(false);
   return (
     <div className="space-y-8">
       <div>
@@ -916,33 +940,10 @@ function SettingsTab() {
       <div>
         <h2 className="text-lg font-semibold">Security</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Admin passphrase. Demo only — replace with Cloud config when ready.
+          The admin dashboard is protected by the server-side{" "}
+          <code className="text-zinc-300">ADMIN_DASHBOARD_PASSPHRASE</code> secret — the same one that
+          unlocks transaction history. To change it, update that secret in your project settings.
         </p>
-        <div className="mt-4 max-w-md rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-          <label className="block text-xs font-mono uppercase tracking-widest text-zinc-500">New admin passphrase</label>
-          <div className="mt-2 flex gap-2">
-            <input
-              type="password"
-              value={pass}
-              onChange={(e) => setPass(e.target.value)}
-              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100"
-            />
-            <button
-              onClick={async () => {
-                if (!pass.trim()) return;
-                const { setAdminPass } = await import("@/lib/entitlements");
-                setAdminPass(pass.trim());
-                setPass("");
-                setSaved(true);
-                setTimeout(() => setSaved(false), 1500);
-              }}
-              className="rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-zinc-950"
-            >
-              {saved ? "Saved ✓" : "Save"}
-            </button>
-          </div>
-          <p className="mt-2 text-[10px] text-zinc-600">Default: <code>admin</code>. Stored in localStorage; this is demo gating only.</p>
-        </div>
       </div>
     </div>
   );
