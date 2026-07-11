@@ -141,6 +141,36 @@ function StartLanding() {
   const { formatWithDiscount } = useCurrency();
   const price = formatWithDiscount(book.priceNgn, book.priceUsd, book.originalNgn, book.originalUsd);
 
+  // Landing engagement + traffic-source tracking.
+  useEffect(() => {
+    captureUtm();
+    track("ViewContent", { slug: SLUG, contentName: book.title, value: book.priceUsd, currency: "USD" });
+
+    const start = Date.now();
+    const fired = new Set<number>();
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - doc.clientHeight;
+      if (scrollable <= 0) return;
+      const pct = Math.round((doc.scrollTop / scrollable) * 100);
+      for (const mark of [25, 50, 75, 100]) {
+        if (pct >= mark && !fired.has(mark)) {
+          fired.add(mark);
+          track("Lead", { slug: SLUG, contentName: `scroll_${mark}` });
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      const seconds = Math.round((Date.now() - start) / 1000);
+      track("Lead", { slug: SLUG, contentName: "time_on_page", value: seconds });
+    };
+  }, [book.title, book.priceUsd]);
+
+  const onCtaClick = (where: string) =>
+    track("InitiateCheckout", { slug: SLUG, contentName: `cta_${where}`, value: book.priceUsd, currency: "USD" });
+
   return (
     <div className="min-h-screen bg-background pb-24 lg:pb-0">
       {/* Minimal header — no full nav, keep focus on the offer */}
