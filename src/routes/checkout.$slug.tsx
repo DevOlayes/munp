@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getBookBySlug } from "@/data/books";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useCurrency } from "@/lib/currency";
 import { createFlutterwavePayment } from "@/lib/payments.functions";
+import { track } from "@/lib/tracking";
 
 export const Route = createFileRoute("/checkout/$slug")({
   loader: ({ params }) => {
