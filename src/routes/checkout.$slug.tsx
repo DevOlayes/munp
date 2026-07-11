@@ -123,7 +123,7 @@ function CheckoutPage() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => onEmailChange(e.target.value)}
                 placeholder="you@example.com"
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
