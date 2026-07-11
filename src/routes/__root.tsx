@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { CurrencyProvider, type Currency } from "@/lib/currency";
 import { getDetectedLocale } from "@/lib/geo.functions";
 import { applyBrandTheme } from "@/lib/brand-theme";
+import { initPixels } from "@/lib/tracking";
 
 
 function NotFoundComponent() {
