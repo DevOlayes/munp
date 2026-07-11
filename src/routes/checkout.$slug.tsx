@@ -30,6 +30,25 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const emailFired = useRef(false);
+
+  // Reached the checkout page.
+  useEffect(() => {
+    track("InitiateCheckout", {
+      slug: book.slug,
+      contentName: book.title,
+      value: book.priceUsd,
+      currency: "USD",
+    });
+  }, [book.slug, book.title, book.priceUsd]);
+
+  const onEmailChange = (value: string) => {
+    setEmail(value);
+    if (!emailFired.current && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim())) {
+      emailFired.current = true;
+      track("Lead", { slug: book.slug, contentName: "email_entered" });
+    }
+  };
 
   const onPay = async () => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
@@ -38,6 +57,12 @@ function CheckoutPage() {
     }
     setLoading(true);
     setError(null);
+    track("AddPaymentInfo", {
+      slug: book.slug,
+      contentName: book.title,
+      value: book.priceUsd,
+      currency: "USD",
+    });
     try {
       const { link } = await createFlutterwavePayment({
         data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
