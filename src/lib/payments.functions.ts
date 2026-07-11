@@ -252,6 +252,17 @@ function adminPassphraseValid(input: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+/**
+ * Gate the whole admin dashboard behind the same server-side passphrase used
+ * for transaction history (ADMIN_DASHBOARD_PASSPHRASE). Timing-safe; never
+ * exposes the expected value to the browser.
+ */
+export const verifyAdminPassphrase = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ passphrase: z.string().min(1) }).parse(input))
+  .handler(async ({ data }) => {
+    return { ok: adminPassphraseValid(data.passphrase) };
+  });
+
 export interface FlwTransactionRow {
   id: number;
   txRef: string;
