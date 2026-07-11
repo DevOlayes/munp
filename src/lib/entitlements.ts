@@ -12,8 +12,6 @@ export interface Entitlement {
 
 const KEY = "earnaiway:entitlements";
 const ADMIN_KEY = "earnaiway:admin:session";
-const ADMIN_PASS_KEY = "earnaiway:admin:pass";
-const DEFAULT_PASS = "admin"; // demo-only; replace with real auth when Cloud is on
 
 function read(): Entitlement[] {
   if (typeof window === "undefined") return [];
