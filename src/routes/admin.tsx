@@ -55,26 +55,45 @@ function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [pass, setPass] = useState("");
   const [err, setErr] = useState("");
+  const [checking, setChecking] = useState(false);
   const [tab, setTab] = useState<Tab>("books");
 
   useEffect(() => {
     setAuthed(isAdminSignedIn());
   }, []);
 
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pass) return;
+    setChecking(true);
+    setErr("");
+    try {
+      const { ok } = await verifyAdminPassphrase({ data: { passphrase: pass } });
+      if (ok) {
+        markAdminSignedIn();
+        // Share the passphrase with the Transactions tab so it auto-unlocks.
+        window.sessionStorage.setItem(TXN_PASS_KEY, pass);
+        setAuthed(true);
+      } else {
+        setErr("Wrong passphrase.");
+      }
+    } catch {
+      setErr("Couldn't verify right now. Try again.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   if (!authed) {
     return (
       <div className="grid min-h-screen place-items-center bg-zinc-950 px-4">
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (signInAdmin(pass)) setAuthed(true);
-            else setErr("Wrong passphrase. Demo default: admin");
-          }}
+          onSubmit={submit}
           className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
         >
           <p className="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Admin</p>
           <h1 className="mt-2 text-2xl font-semibold text-zinc-100">Sign in</h1>
-          <p className="mt-1 text-xs text-zinc-500">Demo passphrase. Replace with real auth when Cloud is enabled.</p>
+          <p className="mt-1 text-xs text-zinc-500">Enter the admin dashboard passphrase.</p>
           <input
             autoFocus
             type="password"
@@ -84,8 +103,11 @@ function AdminPage() {
             className="mt-5 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
           />
           {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
-          <button className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950">
-            Enter
+          <button
+            disabled={checking}
+            className="mt-4 flex h-11 w-full items-center justify-center rounded-lg bg-indigo-500 text-sm font-semibold text-zinc-950 disabled:opacity-60"
+          >
+            {checking ? "Checking…" : "Enter"}
           </button>
           <Link to="/" className="mt-4 block text-center text-xs text-zinc-500 hover:text-zinc-300">
             ← Back to site
