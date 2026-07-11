@@ -351,6 +351,7 @@ function StartLanding() {
         <Link
           to="/checkout/$slug"
           params={{ slug: SLUG }}
+          onClick={() => onCtaClick("sticky")}
           className="mx-auto flex max-w-xl items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/25"
         >
           Get instant access — {price.price}
