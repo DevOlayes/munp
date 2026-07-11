@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { verifyFlutterwavePayment } from "@/lib/payments.functions";
 import { grantEntitlement, type Entitlement } from "@/lib/entitlements";
+import { track } from "@/lib/tracking";
 
 interface VerifySearch {
   status?: string;
