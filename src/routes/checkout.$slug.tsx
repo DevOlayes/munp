@@ -171,7 +171,7 @@ function CheckoutPage() {
             Payments are processed securely by Flutterwave. We never see your card details. Trouble
             paying?{" "}
             <a
-              href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
+              href="https://wa.me/2348150677799"
               target="_blank"
               rel="noreferrer"
               className="font-semibold text-accent hover:underline"
