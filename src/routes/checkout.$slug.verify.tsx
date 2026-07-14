@@ -48,39 +48,61 @@ function VerifyPage() {
   useEffect(() => {
     let cancelled = false;
 
+    const sleep = (ms: number) =>
+      new Promise((resolve) => window.setTimeout(resolve, ms));
+
     async function run() {
       if (search.status === "cancelled") {
         if (!cancelled) setState({ phase: "failed", reason: "Payment was cancelled." });
         return;
       }
       if (!search.transaction_id) {
-        if (!cancelled) setState({ phase: "failed", reason: "Missing transaction reference." });
+        // Flutterwave sometimes returns only tx_ref on the redirect. If the
+        // shopper clearly attempted a payment, point them to recovery instead
+        // of a dead end.
+        if (!cancelled)
+          setState({
+            phase: "failed",
+            reason:
+              "We didn't receive a transaction reference from the payment provider. If money left your account, use your access code to recover your book below.",
+          });
         return;
       }
-      try {
-        const result = await verifyFlutterwavePayment({
-          data: { slug: book.slug, transactionId: search.transaction_id },
-        });
-        if (cancelled) return;
-        if (result.verified) {
-          const ent = grantEntitlement({
-            bookSlug: book.slug,
-            accessId: result.accessCode || undefined,
-            source: "purchase",
+
+      // Settlement can lag a second or two behind the redirect. Retry a few
+      // times before giving up so a real payment isn't shown as failed.
+      let lastReason = "Payment could not be verified.";
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          const result = await verifyFlutterwavePayment({
+            data: { slug: book.slug, transactionId: search.transaction_id },
           });
-          track("Purchase", {
-            slug: book.slug,
-            contentName: book.title,
-            value: book.priceUsd,
-            currency: "USD",
-          });
-          setState({ phase: "success", entitlement: ent });
-        } else {
-          setState({ phase: "failed", reason: result.reason || "Payment could not be verified." });
+          if (cancelled) return;
+          if (result.verified) {
+            const ent = grantEntitlement({
+              bookSlug: book.slug,
+              accessId: result.accessCode || undefined,
+              source: "purchase",
+            });
+            track("Purchase", {
+              slug: book.slug,
+              contentName: book.title,
+              value: book.priceUsd,
+              currency: "USD",
+            });
+            setState({ phase: "success", entitlement: ent });
+            return;
+          }
+          lastReason = result.reason || lastReason;
+          // Only worth retrying while settlement may still be pending.
+          if (!/pending|not successful|processing/i.test(lastReason)) break;
+        } catch {
+          lastReason = "We couldn't reach the payment verifier.";
         }
-      } catch {
-        if (!cancelled) setState({ phase: "failed", reason: "We couldn't verify your payment." });
+        if (attempt < 3) await sleep(2500);
       }
+
+      if (!cancelled) setState({ phase: "failed", reason: lastReason });
     }
 
     void run();
