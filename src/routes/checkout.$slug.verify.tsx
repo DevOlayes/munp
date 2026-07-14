@@ -198,13 +198,24 @@ function VerifyPage() {
                 Try again
               </Link>
               <Link
-                to="/book/$slug"
-                params={{ slug: book.slug }}
+                to="/recover"
                 className="flex h-12 flex-1 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-semibold text-ink hover:bg-secondary"
               >
-                Back to book
+                Already paid? Recover access
               </Link>
             </div>
+            <p className="mt-4 text-center text-xs text-muted-foreground">
+              Charged but still locked out? Save your access code and{" "}
+              <a
+                href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-accent hover:underline"
+              >
+                message us on WhatsApp
+              </a>{" "}
+              — we'll unlock it manually.
+            </p>
           </div>
         )}
       </div>
