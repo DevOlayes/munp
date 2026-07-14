@@ -207,7 +207,7 @@ function VerifyPage() {
             <p className="mt-4 text-center text-xs text-muted-foreground">
               Charged but still locked out? Save your access code and{" "}
               <a
-                href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
+                href="https://wa.me/2348150677799"
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-accent hover:underline"
