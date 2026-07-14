@@ -243,6 +243,9 @@ function StartLanding() {
             <p className="text-xs text-muted-foreground">
               One-time payment · lifetime access · read instantly after paying
             </p>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              🔒 Secure Flutterwave checkout · Pay with card, transfer, USSD or mobile money
+            </p>
           </div>
         </div>
       </section>

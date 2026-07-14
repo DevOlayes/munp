@@ -122,6 +122,9 @@ function CheckoutPage() {
               <input
                 type="email"
                 required
+                autoFocus
+                inputMode="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
                 placeholder="you@example.com"
@@ -159,8 +162,23 @@ function CheckoutPage() {
           >
             {loading ? "Redirecting…" : `Pay ${price.price} securely with Flutterwave`}
           </button>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[11px] text-muted-foreground">
+            <span>🔒 Secure Flutterwave checkout</span>
+            <span>Card · Transfer · USSD · Mobile money</span>
+            <span>⚡ Instant access after paying</span>
+          </div>
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            Payments are processed securely by Flutterwave. We never see your card details.
+            Payments are processed securely by Flutterwave. We never see your card details. Trouble
+            paying?{" "}
+            <a
+              href="https://whatsapp.com/channel/0029Vb8kEe1HQbSD2akTHB1k"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-accent hover:underline"
+            >
+              Message us on WhatsApp
+            </a>
+            .
           </p>
         </div>
       </div>
