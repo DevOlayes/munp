@@ -122,6 +122,9 @@ function CheckoutPage() {
               <input
                 type="email"
                 required
+                autoFocus
+                inputMode="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => onEmailChange(e.target.value)}
                 placeholder="you@example.com"
