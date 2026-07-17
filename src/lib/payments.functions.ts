@@ -68,6 +68,7 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
         slug: z.string().min(1),
         email: z.string().email(),
         name: z.string().max(120).optional(),
+        phone: z.string().max(32).optional(),
       })
       .parse(input),
   )
