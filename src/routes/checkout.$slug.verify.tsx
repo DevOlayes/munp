@@ -39,11 +39,60 @@ type State =
   | { phase: "success"; entitlement: Entitlement }
   | { phase: "failed"; reason: string };
 
+const SUPPORT_WHATSAPP_NUMBER = "2348150677799";
+
+function buildWhatsAppUrl(params: {
+  bookTitle: string;
+  accessCode: string;
+  email: string;
+  name: string;
+  phone: string;
+  txRef?: string;
+}): string {
+  const lines = [
+    `Hi EarnAiWay 👋 — I just completed payment for:`,
+    ``,
+    `📘 Book: ${params.bookTitle}`,
+    `🔑 Access code: ${params.accessCode}`,
+    `📧 Email: ${params.email}`,
+    params.name ? `👤 Name: ${params.name}` : null,
+    params.phone ? `📱 WhatsApp: ${params.phone}` : null,
+    params.txRef ? `🧾 Reference: ${params.txRef}` : null,
+    ``,
+    `Please confirm my order. Thanks!`,
+  ].filter(Boolean) as string[];
+  const text = encodeURIComponent(lines.join("\n"));
+  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${text}`;
+}
+
+interface BuyerContact {
+  email?: string;
+  name?: string;
+  phone?: string;
+}
+
+function readBuyerContact(slug: string): BuyerContact {
+  try {
+    const raw = window.localStorage.getItem(`eaiw:buyer:${slug}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as BuyerContact;
+    return {
+      email: typeof parsed.email === "string" ? parsed.email : undefined,
+      name: typeof parsed.name === "string" ? parsed.name : undefined,
+      phone: typeof parsed.phone === "string" ? parsed.phone : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 function VerifyPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
   const search = Route.useSearch();
   const [state, setState] = useState<State>({ phase: "verifying" });
   const [copied, setCopied] = useState(false);
+  const [waUrl, setWaUrl] = useState<string | null>(null);
+  const [waAutoOpened, setWaAutoOpened] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,6 +160,33 @@ function VerifyPage() {
     };
   }, [book.slug, search.status, search.transaction_id]);
 
+  // On successful verification, build the pre-filled WhatsApp confirmation
+  // URL from the buyer's saved contact + access code and try to auto-open it
+  // in a new tab. Browsers commonly block window.open outside a user gesture,
+  // so we also render a prominent button as the guaranteed fallback.
+  useEffect(() => {
+    if (state.phase !== "success") return;
+    const contact = readBuyerContact(book.slug);
+    const url = buildWhatsAppUrl({
+      bookTitle: book.title,
+      accessCode: state.entitlement.accessId,
+      email: contact.email || "",
+      name: contact.name || "",
+      phone: contact.phone || "",
+      txRef: search.tx_ref,
+    });
+    setWaUrl(url);
+    if (!waAutoOpened) {
+      try {
+        const opened = window.open(url, "_blank", "noopener,noreferrer");
+        if (opened) setWaAutoOpened(true);
+      } catch {
+        /* popup blocked — user will click the button */
+      }
+    }
+  }, [state, book.slug, book.title, search.tx_ref, waAutoOpened]);
+
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -177,6 +253,26 @@ function VerifyPage() {
                 Go to library
               </Link>
             </div>
+            {waUrl && (
+              <div className="mt-6 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 p-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#128C7E]">
+                  Confirm on WhatsApp
+                </p>
+                <p className="mt-1.5 text-sm text-ink">
+                  {waAutoOpened
+                    ? "We opened WhatsApp in a new tab with your order details ready to send. Just tap Send."
+                    : "Tap below — WhatsApp will open with your order details pre-filled. Just tap Send."}
+                </p>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1ebe57]"
+                >
+                  <span aria-hidden>💬</span> Send confirmation on WhatsApp
+                </a>
+              </div>
+            )}
           </div>
         )}
 

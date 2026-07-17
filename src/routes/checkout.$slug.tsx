@@ -30,6 +30,7 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const emailFired = useRef(false);
 
   // Reached the checkout page.
@@ -55,6 +56,11 @@ function CheckoutPage() {
       setError("Please enter a valid email — your access code is tied to it.");
       return;
     }
+    const phoneDigits = phone.replace(/[^\d]/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setError("Please enter a valid WhatsApp number so we can confirm your order.");
+      return;
+    }
     setLoading(true);
     setError(null);
     track("AddPaymentInfo", {
@@ -64,8 +70,27 @@ function CheckoutPage() {
       currency: "USD",
     });
     try {
+      // Persist buyer contact so the verify page can build a prefilled
+      // WhatsApp confirmation message after payment succeeds.
+      try {
+        window.localStorage.setItem(
+          `eaiw:buyer:${book.slug}`,
+          JSON.stringify({
+            email: email.trim(),
+            name: name.trim(),
+            phone: phone.trim(),
+          }),
+        );
+      } catch {
+        /* storage may be blocked; not fatal */
+      }
       const { link } = await createFlutterwavePayment({
-        data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
+        data: {
+          slug: book.slug,
+          email: email.trim(),
+          name: name.trim() || undefined,
+          phone: phone.trim() || undefined,
+        },
       });
       window.location.href = link;
     } catch (e) {
@@ -145,6 +170,26 @@ function CheckoutPage() {
                 placeholder="Your name"
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                WhatsApp number <span className="text-accent">*</span>
+              </span>
+              <input
+                type="tel"
+                required
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. 08150677799"
+                maxLength={20}
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                Right after payment, we'll open WhatsApp with your order details pre-filled — one tap
+                to send us your confirmation.
+              </span>
             </label>
           </div>
 
