@@ -56,6 +56,11 @@ function CheckoutPage() {
       setError("Please enter a valid email — your access code is tied to it.");
       return;
     }
+    const phoneDigits = phone.replace(/[^\d]/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setError("Please enter a valid WhatsApp number so we can confirm your order.");
+      return;
+    }
     setLoading(true);
     setError(null);
     track("AddPaymentInfo", {
@@ -65,8 +70,27 @@ function CheckoutPage() {
       currency: "USD",
     });
     try {
+      // Persist buyer contact so the verify page can build a prefilled
+      // WhatsApp confirmation message after payment succeeds.
+      try {
+        window.localStorage.setItem(
+          `eaiw:buyer:${book.slug}`,
+          JSON.stringify({
+            email: email.trim(),
+            name: name.trim(),
+            phone: phone.trim(),
+          }),
+        );
+      } catch {
+        /* storage may be blocked; not fatal */
+      }
       const { link } = await createFlutterwavePayment({
-        data: { slug: book.slug, email: email.trim(), name: name.trim() || undefined },
+        data: {
+          slug: book.slug,
+          email: email.trim(),
+          name: name.trim() || undefined,
+          phone: phone.trim() || undefined,
+        },
       });
       window.location.href = link;
     } catch (e) {
