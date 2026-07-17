@@ -171,6 +171,26 @@ function CheckoutPage() {
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                WhatsApp number <span className="text-accent">*</span>
+              </span>
+              <input
+                type="tel"
+                required
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. 08150677799"
+                maxLength={20}
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                Right after payment, we'll open WhatsApp with your order details pre-filled — one tap
+                to send us your confirmation.
+              </span>
+            </label>
           </div>
 
           {error && (
