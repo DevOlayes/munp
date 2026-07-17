@@ -30,6 +30,7 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const emailFired = useRef(false);
 
   // Reached the checkout page.
