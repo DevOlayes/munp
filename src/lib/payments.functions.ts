@@ -102,12 +102,13 @@ export const createFlutterwavePayment = createServerFn({ method: "POST" })
         customer: {
           email: data.email,
           name: data.name || "EarnAiWay Customer",
+          ...(data.phone ? { phonenumber: data.phone } : {}),
         },
         customizations: {
           title: "EarnAiWay",
           description: book.title,
         },
-        meta: { slug: data.slug },
+        meta: { slug: data.slug, ...(data.phone ? { phone: data.phone } : {}) },
       }),
     });
 
