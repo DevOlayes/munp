@@ -39,11 +39,60 @@ type State =
   | { phase: "success"; entitlement: Entitlement }
   | { phase: "failed"; reason: string };
 
+const SUPPORT_WHATSAPP_NUMBER = "2348150677799";
+
+function buildWhatsAppUrl(params: {
+  bookTitle: string;
+  accessCode: string;
+  email: string;
+  name: string;
+  phone: string;
+  txRef?: string;
+}): string {
+  const lines = [
+    `Hi EarnAiWay 👋 — I just completed payment for:`,
+    ``,
+    `📘 Book: ${params.bookTitle}`,
+    `🔑 Access code: ${params.accessCode}`,
+    `📧 Email: ${params.email}`,
+    params.name ? `👤 Name: ${params.name}` : null,
+    params.phone ? `📱 WhatsApp: ${params.phone}` : null,
+    params.txRef ? `🧾 Reference: ${params.txRef}` : null,
+    ``,
+    `Please confirm my order. Thanks!`,
+  ].filter(Boolean) as string[];
+  const text = encodeURIComponent(lines.join("\n"));
+  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${text}`;
+}
+
+interface BuyerContact {
+  email?: string;
+  name?: string;
+  phone?: string;
+}
+
+function readBuyerContact(slug: string): BuyerContact {
+  try {
+    const raw = window.localStorage.getItem(`eaiw:buyer:${slug}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as BuyerContact;
+    return {
+      email: typeof parsed.email === "string" ? parsed.email : undefined,
+      name: typeof parsed.name === "string" ? parsed.name : undefined,
+      phone: typeof parsed.phone === "string" ? parsed.phone : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 function VerifyPage() {
   const { book } = Route.useLoaderData() as { book: import("@/data/books").Book };
   const search = Route.useSearch();
   const [state, setState] = useState<State>({ phase: "verifying" });
   const [copied, setCopied] = useState(false);
+  const [waUrl, setWaUrl] = useState<string | null>(null);
+  const [waAutoOpened, setWaAutoOpened] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
