@@ -253,6 +253,26 @@ function VerifyPage() {
                 Go to library
               </Link>
             </div>
+            {waUrl && (
+              <div className="mt-6 rounded-xl border border-[#25D366]/40 bg-[#25D366]/10 p-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#128C7E]">
+                  Confirm on WhatsApp
+                </p>
+                <p className="mt-1.5 text-sm text-ink">
+                  {waAutoOpened
+                    ? "We opened WhatsApp in a new tab with your order details ready to send. Just tap Send."
+                    : "Tap below — WhatsApp will open with your order details pre-filled. Just tap Send."}
+                </p>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1ebe57]"
+                >
+                  <span aria-hidden>💬</span> Send confirmation on WhatsApp
+                </a>
+              </div>
+            )}
           </div>
         )}
 
