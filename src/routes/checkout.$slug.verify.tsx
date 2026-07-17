@@ -160,6 +160,33 @@ function VerifyPage() {
     };
   }, [book.slug, search.status, search.transaction_id]);
 
+  // On successful verification, build the pre-filled WhatsApp confirmation
+  // URL from the buyer's saved contact + access code and try to auto-open it
+  // in a new tab. Browsers commonly block window.open outside a user gesture,
+  // so we also render a prominent button as the guaranteed fallback.
+  useEffect(() => {
+    if (state.phase !== "success") return;
+    const contact = readBuyerContact(book.slug);
+    const url = buildWhatsAppUrl({
+      bookTitle: book.title,
+      accessCode: state.entitlement.accessId,
+      email: contact.email || "",
+      name: contact.name || "",
+      phone: contact.phone || "",
+      txRef: search.tx_ref,
+    });
+    setWaUrl(url);
+    if (!waAutoOpened) {
+      try {
+        const opened = window.open(url, "_blank", "noopener,noreferrer");
+        if (opened) setWaAutoOpened(true);
+      } catch {
+        /* popup blocked — user will click the button */
+      }
+    }
+  }, [state, book.slug, book.title, search.tx_ref, waAutoOpened]);
+
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
